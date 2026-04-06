@@ -13,7 +13,46 @@ from .virus_config import (
     resolve_run_config,
     run_config_output_path,
     save_run_config,
+    UNKNOWN_DATE_PATTERNS,
+    UNKNOWN_MONTH_LABEL,
+    UNKNOWN_YEAR_LABEL,
 )
+
+
+def _identifier_aliases(value: object) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    text = str(value).strip()
+    if not text or text == "?":
+        return ()
+    aliases: list[str] = []
+
+    def add(candidate: str) -> None:
+        candidate = candidate.strip()
+        if candidate and candidate not in aliases:
+            aliases.append(candidate)
+
+    add(text)
+    add(text.split()[0])
+    for candidate in list(aliases):
+        if "." in candidate:
+            prefix, suffix = candidate.rsplit(".", 1)
+            if suffix.isdigit():
+                add(prefix)
+    return tuple(aliases)
+
+
+def _build_fasta_alias_lookup(strains: list[str]) -> dict[str, str]:
+    alias_lookup: dict[str, str] = {}
+    for strain in strains:
+        for alias in _identifier_aliases(strain):
+            existing = alias_lookup.get(alias)
+            if existing is not None and existing != strain:
+                raise ValueError(
+                    f"Identifier alias '{alias}' is ambiguous between FASTA headers '{existing}' and '{strain}'"
+                )
+            alias_lookup[alias] = strain
+    return alias_lookup
 
 
 def load_and_validate_metadata(metadata_path: Path, run_config: RunConfig) -> pl.DataFrame:
@@ -60,10 +99,23 @@ def scan_fasta_strains(fasta_path: Path) -> tuple[list[str], int]:
 
 def _date_invalid_expr() -> pl.Expr:
     return (
-        pl.col("date").is_null()
-        | pl.col("Year").is_null()
-        | (~pl.col("date").str.contains(r"^\d{4}(-\d{2}(-\d{2})?)?$"))
-        | (pl.col("Month").is_not_null() & ((pl.col("Month") < 1) | (pl.col("Month") > 12)))
+        (
+            ~pl.col("date").is_in(UNKNOWN_DATE_PATTERNS)
+            & (pl.col("Year").is_null() | (pl.col("Year") == UNKNOWN_YEAR_LABEL))
+        )
+        | (
+            ~pl.col("date").is_in(UNKNOWN_DATE_PATTERNS)
+            & ~pl.col("date").str.contains(r"^\d{4}(-(\d{2}|XX|xx)(-(\d{2}|XX|xx))?)?$")
+        )
+        | (
+            pl.col("Month").is_not_null()
+            & (pl.col("Month") != UNKNOWN_MONTH_LABEL)
+            & (
+                pl.col("Month").cast(pl.Int64, strict=False).is_null()
+                | (pl.col("Month").cast(pl.Int64, strict=False) < 1)
+                | (pl.col("Month").cast(pl.Int64, strict=False) > 12)
+            )
+        )
     )
 
 
@@ -86,9 +138,22 @@ def partition_inputs(
     records: list[dict[str, object]],
     metadata: pl.DataFrame,
 ) -> tuple[list[dict[str, object]], pl.DataFrame, list[dict[str, object]], pl.DataFrame]:
-    fasta_strains = {str(record["strain"]) for record in records}
+    fasta_headers = [str(record["strain"]) for record in records]
+    fasta_strains = set(fasta_headers)
+    fasta_alias_lookup = _build_fasta_alias_lookup(fasta_headers)
+    metadata_with_matches = metadata.with_columns(
+        pl.col("strain")
+        .map_elements(
+            lambda value: next(
+                (fasta_alias_lookup[alias] for alias in _identifier_aliases(value) if alias in fasta_alias_lookup),
+                None,
+            ),
+            return_dtype=pl.Utf8,
+        )
+        .alias("_matched_strain")
+    )
     metadata_flagged = (
-        metadata.with_row_index("row_number", offset=2)
+        metadata_with_matches.with_row_index("row_number", offset=2)
         .with_columns(
             pl.col("strain").is_null().alias("_missing_strain"),
             pl.col("strain").is_not_null().and_(pl.col("strain").is_duplicated()).alias("_duplicate_strain"),
@@ -99,7 +164,7 @@ def partition_inputs(
                 pl.col("_missing_strain") | pl.col("_duplicate_strain") | pl.col("_invalid_date")
             )
             .then(pl.lit(False))
-            .otherwise(~pl.col("strain").is_in(sorted(fasta_strains)))
+            .otherwise(pl.col("_matched_strain").is_null())
             .alias("_no_matching_sequence")
         )
     )
@@ -122,6 +187,7 @@ def partition_inputs(
                 | pl.col("_no_matching_sequence")
             )
         )
+        .with_columns(pl.col("_matched_strain").alias("strain"))
         .drop(["row_number", "_missing_strain", "_duplicate_strain", "_invalid_date", "_no_matching_sequence"])
     )
 
@@ -130,7 +196,7 @@ def partition_inputs(
     matched_records = [record for record in records if str(record["strain"]) in cleaned_strains]
 
     excluded_metadata = excluded_metadata.drop(
-        ["_missing_strain", "_duplicate_strain", "_invalid_date", "_no_matching_sequence"]
+        ["_missing_strain", "_duplicate_strain", "_invalid_date", "_no_matching_sequence", "_matched_strain"]
     )
     return matched_records, cleaned_metadata, unmatched_records, excluded_metadata
 
@@ -147,6 +213,7 @@ def prepare_inputs(
     virus: str,
     dataset_version: str,
     dataset_name: str | None = None,
+    group_by: tuple[str, ...] = (),
     nextclade_version: str,
     chunk_size: int = 5000,
     manifest_path: Path | None = None,
@@ -167,6 +234,7 @@ def prepare_inputs(
         metadata_columns=metadata_probe.columns,
         dataset_name=dataset_name,
         dataset_version=dataset_version,
+        group_by=group_by,
     )
     metadata = load_and_validate_metadata(metadata_path, run_config)
     fasta_strains, total_sequences = scan_fasta_strains(fasta_path)

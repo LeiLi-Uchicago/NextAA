@@ -6,15 +6,30 @@ import polars as pl
 
 from .io_utils import should_ignore_path
 from .virus_config import (
+    NORMALIZED_GROUP_COLUMNS,
     RunConfig,
     load_run_config,
+    parse_group_by,
     output_suffix,
     resolve_run_config,
 )
+from .constants import STATE_INSERTION
 
 BASE_DIMS = ["cds", "position", "aa", "codon", "state"]
-GROUP_COLUMNS = ["group_1", "group_2", "Year", "Month"]
+GROUP_COLUMNS = [*NORMALIZED_GROUP_COLUMNS, "Year", "Month"]
 FINAL_BASE_DIMS = ["cds", "position", "aa", "codon"]
+PARSED_AGG_SCHEMA = {
+    "cds": pl.Utf8,
+    "position": pl.Utf8,
+    "aa": pl.Utf8,
+    "codon": pl.Utf8,
+    "state": pl.Utf8,
+    "count": pl.Int64,
+    "Year": pl.Utf8,
+    "Month": pl.Utf8,
+}
+for column in NORMALIZED_GROUP_COLUMNS:
+    PARSED_AGG_SCHEMA[column] = pl.Utf8
 
 
 def _collect_parquet_files(parsed_root: Path) -> list[Path]:
@@ -27,6 +42,27 @@ def _collect_parquet_files(parsed_root: Path) -> list[Path]:
     ]
 
 
+def _collect_insertion_files(parsed_root: Path) -> list[Path]:
+    if parsed_root.is_file():
+        return [parsed_root]
+    return [
+        path
+        for path in sorted(parsed_root.rglob("*.insertions.tsv"))
+        if not should_ignore_path(path)
+    ]
+
+
+def _read_parsed_file(path: Path) -> pl.DataFrame:
+    frame = pl.read_parquet(path)
+    expressions: list[pl.Expr] = []
+    for column, dtype in PARSED_AGG_SCHEMA.items():
+        if column in frame.columns:
+            expressions.append(pl.col(column).cast(dtype, strict=False).alias(column))
+        else:
+            expressions.append(pl.lit(None, dtype=dtype).alias(column))
+    return frame.select(expressions)
+
+
 def _aggregate_slice(frame: pl.DataFrame, group_columns: list[str]) -> pl.DataFrame:
     aggregated = (
         frame.group_by(BASE_DIMS + group_columns)
@@ -34,7 +70,7 @@ def _aggregate_slice(frame: pl.DataFrame, group_columns: list[str]) -> pl.DataFr
     )
     for column in GROUP_COLUMNS:
         if column not in aggregated.columns:
-            dtype = pl.Int64 if column in {"Year", "Month"} else pl.Utf8
+            dtype = pl.Utf8
             aggregated = aggregated.with_columns(pl.lit(None, dtype=dtype).alias(column))
     return aggregated.select(BASE_DIMS + GROUP_COLUMNS + ["count"])
 
@@ -47,12 +83,56 @@ def _collapse_for_output(frame: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _filter_low_support_insertions(frame: pl.DataFrame, insertion_support_cutoff: int) -> pl.DataFrame:
+    if insertion_support_cutoff <= 1:
+        return frame
+
+    supported = (
+        frame.filter(pl.col("state") == STATE_INSERTION)
+        .group_by(BASE_DIMS)
+        .agg(pl.sum("count").alias("total_count"))
+        .filter(pl.col("total_count") >= insertion_support_cutoff)
+        .select(BASE_DIMS)
+    )
+    if supported.height == 0:
+        return frame.filter(pl.col("state") != STATE_INSERTION)
+
+    return frame.join(supported.with_columns(pl.lit(True).alias("_keep")), on=BASE_DIMS, how="left").filter(
+        (pl.col("state") != STATE_INSERTION) | pl.col("_keep").fill_null(False)
+    ).drop("_keep")
+
+
+def _insertion_support_table(frame: pl.DataFrame, insertion_support_cutoff: int) -> pl.DataFrame:
+    schema = {
+        "cds": pl.Utf8,
+        "position": pl.Int64,
+        "inserted_aa": pl.Utf8,
+        "supporting_strains": pl.Int64,
+        "in_usage_tables": pl.Utf8,
+    }
+    if frame.height == 0:
+        return pl.DataFrame(schema=schema)
+
+    return (
+        frame.group_by(["cds", "position", "inserted_aa"])
+        .agg(pl.len().alias("supporting_strains"))
+        .with_columns(
+            pl.when(pl.col("supporting_strains") >= insertion_support_cutoff)
+            .then(pl.lit("included"))
+            .otherwise(pl.lit("ignored"))
+            .alias("in_usage_tables")
+        )
+        .select(["cds", "position", "inserted_aa", "supporting_strains", "in_usage_tables"])
+    )
+
+
 def _write_grouped_tsvs(result: pl.DataFrame, output_dir: Path, run_config: RunConfig) -> list[str]:
     output_dir.mkdir(parents=True, exist_ok=True)
     written_files: list[str] = []
 
     specs: list[tuple[str, list[pl.Expr], pl.Expr]] = []
-    for grouping in run_config.groupings:
+    active_groupings = [grouping for grouping in run_config.groupings if grouping.metadata_column]
+    for grouping in active_groupings:
         normalized = grouping.normalized_column
         if result[normalized].null_count() == result.height:
             continue
@@ -61,7 +141,7 @@ def _write_grouped_tsvs(result: pl.DataFrame, output_dir: Path, run_config: RunC
             for column in GROUP_COLUMNS
             if column not in {normalized, "Year", "Month"}
         ]
-        condition = pl.col(normalized).is_not_null() & pl.col("Year").is_null() & pl.col("Month").is_null()
+        condition = pl.col(normalized).is_not_null()
         for expr in other_group_columns:
             condition = condition & expr
         specs.append(
@@ -73,6 +153,8 @@ def _write_grouped_tsvs(result: pl.DataFrame, output_dir: Path, run_config: RunC
                     pl.col("codon"),
                     pl.col("count"),
                     pl.col(normalized).alias(grouping.label),
+                    pl.col("Year"),
+                    pl.col("Month"),
                 ],
                 condition,
             )
@@ -116,6 +198,8 @@ def aggregate_usage(
     virus: str = "sars-cov-2",
     metadata_path: Path | None = None,
     run_config_path: Path | None = None,
+    insertion_support_cutoff: int = 10,
+    group_by: tuple[str, ...] = (),
 ) -> dict[str, object]:
     files = _collect_parquet_files(parsed_root)
     if not files:
@@ -124,22 +208,24 @@ def aggregate_usage(
         run_config = load_run_config(run_config_path)
     elif metadata_path is not None:
         probe = pl.read_csv(metadata_path, separator="\t", n_rows=10)
-        run_config = resolve_run_config(virus=virus, metadata_columns=probe.columns)
+        run_config = resolve_run_config(virus=virus, metadata_columns=probe.columns, group_by=group_by)
     else:
-        run_config = resolve_run_config(virus=virus, metadata_columns=[])
+        run_config = resolve_run_config(virus=virus, metadata_columns=[], group_by=group_by)
 
-    frame = pl.concat([pl.read_parquet(path) for path in files], how="vertical")
+    frame = pl.concat([_read_parsed_file(path) for path in files], how="vertical")
+    group_columns = [grouping.normalized_column for grouping in run_config.groupings if grouping.metadata_column]
     slices = [
         _aggregate_slice(frame, []),
-        _aggregate_slice(frame, ["group_1"]),
-        _aggregate_slice(frame, ["group_2"]),
         _aggregate_slice(frame, ["Year", "Month"]),
     ]
+    for column in group_columns:
+        slices.append(_aggregate_slice(frame, [column, "Year", "Month"]))
     result = (
         pl.concat(slices, how="vertical")
         .group_by(BASE_DIMS + GROUP_COLUMNS)
         .agg(pl.sum("count").alias("count"))
     )
+    result = _filter_low_support_insertions(result, insertion_support_cutoff)
     collapsed = _collapse_for_output(result)
 
     if output_path.suffix == ".parquet":
@@ -155,5 +241,44 @@ def aggregate_usage(
         "output_path": resolved_output,
         "input_files": len(files),
         "virus": run_config.virus,
+        "insertion_support_cutoff": insertion_support_cutoff,
         "written_files": written_files,
+    }
+
+
+def aggregate_insertions(
+    *,
+    parsed_root: Path,
+    output_path: Path,
+    insertion_support_cutoff: int = 10,
+) -> dict[str, object]:
+    files = _collect_insertion_files(parsed_root)
+    schema = {
+        "strain": pl.Utf8,
+        "cds": pl.Utf8,
+        "position": pl.Int64,
+        "inserted_aa": pl.Utf8,
+        "inserted_nt": pl.Utf8,
+    }
+    if files:
+        frame = pl.concat([pl.read_csv(path, separator="\t", schema_overrides=schema) for path in files], how="vertical")
+        frame = frame.unique()
+    else:
+        frame = pl.DataFrame(schema=schema)
+    support = _insertion_support_table(frame, insertion_support_cutoff)
+    if support.height > 0:
+        frame = frame.join(support, on=["cds", "position", "inserted_aa"], how="left")
+    else:
+        frame = frame.with_columns(
+            pl.lit(None, dtype=pl.Int64).alias("supporting_strains"),
+            pl.lit(None, dtype=pl.Utf8).alias("in_usage_tables"),
+        )
+    frame = frame.sort(["strain", "cds", "position", "inserted_aa"])
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    frame.write_csv(output_path, separator="\t")
+    return {
+        "rows_written": frame.height,
+        "output_path": str(output_path),
+        "input_files": len(files),
+        "insertion_support_cutoff": insertion_support_cutoff,
     }

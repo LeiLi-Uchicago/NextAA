@@ -4,11 +4,11 @@ import argparse
 import json
 from pathlib import Path
 
-from .aggregation import aggregate_usage
+from .aggregation import aggregate_insertions, aggregate_usage
 from .chunking import prepare_inputs
 from .nextclade_runner import download_dataset, run_nextclade_chunk
 from .parser import parse_chunk_outputs
-from .virus_config import SUPPORTED_VIRUSES, default_dataset_name, default_dataset_version
+from .virus_config import SUPPORTED_VIRUSES, default_dataset_name, default_dataset_version, parse_group_by
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -29,6 +29,7 @@ def _build_parser() -> argparse.ArgumentParser:
     prepare.add_argument("--output-root", required=True, type=Path)
     prepare.add_argument("--dataset-name")
     prepare.add_argument("--dataset-version")
+    prepare.add_argument("--group-by")
     prepare.add_argument("--nextclade-version", default="nextclade3")
     prepare.add_argument("--chunk-size", type=int, default=5000)
     prepare.add_argument("--manifest-path", type=Path)
@@ -48,6 +49,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parse.add_argument("--metadata", required=True, type=Path)
     parse.add_argument("--dataset-path", required=True, type=Path)
     parse.add_argument("--output-parquet", required=True, type=Path)
+    parse.add_argument("--output-insertions", type=Path)
     parse.add_argument("--run-config-path", type=Path)
     parse.add_argument("--manifest-path", type=Path)
     parse.add_argument("--chunk-id")
@@ -60,6 +62,9 @@ def _build_parser() -> argparse.ArgumentParser:
     aggregate.add_argument("--output", required=True, type=Path)
     aggregate.add_argument("--metadata", type=Path)
     aggregate.add_argument("--run-config-path", type=Path)
+    aggregate.add_argument("--insertions-output", type=Path)
+    aggregate.add_argument("--insertion-support-cutoff", type=int, default=10)
+    aggregate.add_argument("--group-by")
 
     return parser
 
@@ -84,6 +89,7 @@ def main() -> None:
             virus=args.virus,
             dataset_name=args.dataset_name or default_dataset_name(args.virus),
             dataset_version=args.dataset_version or default_dataset_version(args.virus),
+            group_by=parse_group_by(args.group_by),
             nextclade_version=args.nextclade_version,
             chunk_size=args.chunk_size,
             manifest_path=args.manifest_path,
@@ -104,6 +110,7 @@ def main() -> None:
             metadata_path=args.metadata,
             dataset_path=args.dataset_path,
             output_parquet_path=args.output_parquet,
+            output_insertions_path=args.output_insertions,
             virus=args.virus,
             run_config_path=args.run_config_path,
             manifest_path=args.manifest_path,
@@ -112,13 +119,30 @@ def main() -> None:
             progress_every=args.progress_every,
         )
     else:
-        result = aggregate_usage(
+        usage_result = aggregate_usage(
             parsed_root=args.parsed_root,
             output_path=args.output,
             virus=args.virus,
             metadata_path=args.metadata,
             run_config_path=args.run_config_path,
+            insertion_support_cutoff=args.insertion_support_cutoff,
+            group_by=parse_group_by(args.group_by),
         )
+        insertions_output = args.insertions_output or (
+            args.output.parent / "sequences_with_insertions.tsv"
+            if args.output.suffix
+            else args.output / "sequences_with_insertions.tsv"
+        )
+        insertions_result = aggregate_insertions(
+            parsed_root=args.parsed_root,
+            output_path=insertions_output,
+            insertion_support_cutoff=args.insertion_support_cutoff,
+        )
+        result = {
+            **usage_result,
+            "insertions_output_path": insertions_result["output_path"],
+            "insertion_rows_written": insertions_result["rows_written"],
+        }
 
     print(json.dumps(result, indent=2))
 

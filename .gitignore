@@ -1,1 +1,12 @@
 /tests
+/.nextflow
+/.nxf-home
+/nf_run_rsv_a
+/nf_test_rsv_a
+/nf_test_rsv_b
+/nf_test_sars_real
+/test_data
+/work
+/RSV_data
+/nf_run_rsv_b
+/nf_test_covid

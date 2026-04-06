@@ -22,13 +22,25 @@ from .constants import (
 from .gff import CDSAnnotation, load_cds_annotations
 from .io_utils import read_fasta_map, should_ignore_path
 from .manifest import current_timestamp, load_manifest, save_manifest
-from .virus_config import load_run_config, resolve_run_config
+from .virus_config import NORMALIZED_GROUP_COLUMNS, load_run_config, resolve_run_config
 
 AA_SUB_RE = re.compile(r"^(?P<cds>[^:]+):(?P<ref>[A-Z*])(?P<pos>\d+)(?P<alt>[A-Z*])$")
 AA_DEL_RE = re.compile(r"^(?P<cds>[^:]+):(?P<start>\d+)(?:-(?P<end>\d+))?$")
 AA_INS_RE = re.compile(r"^(?P<cds>[^:]+):(?P<pos>\d+):(?P<ins>[A-Z*]+)$")
 AA_RANGE_RE = re.compile(r"^(?P<cds>[^:]+):(?P<start>\d+)(?:-(?P<end>\d+))?$")
 NUC_INS_RE = re.compile(r"^(?P<pos>\d+):(?P<ins>[A-Z-]+)$")
+PARSED_CHUNK_SCHEMA = {
+    "cds": pl.Utf8,
+    "position": pl.Utf8,
+    "aa": pl.Utf8,
+    "codon": pl.Utf8,
+    "state": pl.Utf8,
+    "Year": pl.Utf8,
+    "Month": pl.Utf8,
+    "count": pl.Int64,
+}
+for column in NORMALIZED_GROUP_COLUMNS:
+    PARSED_CHUNK_SCHEMA[column] = pl.Utf8
 
 
 @dataclass(frozen=True)
@@ -185,6 +197,22 @@ def _insertion_label(cds: str, position: int, offset: int) -> str:
     return f"{cds}:{position}+{offset}"
 
 
+def _terminal_gap_positions(sequence: str) -> set[int]:
+    positions: set[int] = set()
+
+    left = 0
+    while left < len(sequence) and sequence[left] == "-":
+        positions.add(left + 1)
+        left += 1
+
+    right = len(sequence) - 1
+    while right >= left and sequence[right] == "-":
+        positions.add(right + 1)
+        right -= 1
+
+    return positions
+
+
 def _extract_codon(aligned_nt: str, annotation: CDSAnnotation, aa_position: int) -> str:
     cds_positions = annotation.positions
     start = (aa_position - 1) * 3
@@ -229,17 +257,16 @@ def _row(
     state: str,
     metadata: dict[str, object],
 ) -> tuple[object, ...]:
-    return (
+    values: list[object] = [
         cds,
         position,
         aa,
         codon,
         state,
-        metadata["group_1"],
-        metadata["group_2"],
-        metadata["Year"],
-        metadata["Month"],
-    )
+    ]
+    values.extend(metadata[column] for column in NORMALIZED_GROUP_COLUMNS)
+    values.extend([metadata["Year"], metadata["Month"]])
+    return tuple(values)
 
 
 def _build_counts_for_sequence(
@@ -268,7 +295,10 @@ def _build_counts_for_sequence(
             continue
         aa_sequence = sequence_map[seq_name]
         annotation = annotations[cds]
+        terminal_gap_positions = _terminal_gap_positions(aa_sequence)
         for index, residue in enumerate(aa_sequence, start=1):
+            if index in terminal_gap_positions:
+                continue
             position = _position_label(cds, index)
             if index in aa_frameshifts.get(cds, set()):
                 counts.update(
@@ -364,6 +394,29 @@ def _build_counts_for_sequence(
     return counts
 
 
+def _build_insertions_for_sequence(
+    *,
+    strain: str,
+    record: dict,
+    annotations: dict[str, CDSAnnotation],
+) -> list[dict[str, object]]:
+    aa_insertions = _parse_aa_insertions(record.get("aaInsertions"))
+    nuc_insertions = _nuc_insertions_by_cds(_parse_nuc_insertions(record.get("insertions")), annotations)
+
+    rows: list[dict[str, object]] = []
+    for insertion in aa_insertions:
+        rows.append(
+            {
+                "strain": strain,
+                "cds": insertion.cds,
+                "position": insertion.pos,
+                "inserted_aa": insertion.sequence,
+                "inserted_nt": nuc_insertions.get((insertion.cds, insertion.pos)),
+            }
+        )
+    return rows
+
+
 def parse_chunk_outputs(
     *,
     aligned_fasta_path: Path,
@@ -372,6 +425,7 @@ def parse_chunk_outputs(
     metadata_path: Path,
     dataset_path: Path,
     output_parquet_path: Path,
+    output_insertions_path: Path | None = None,
     virus: str = "sars-cov-2",
     run_config_path: Path | None = None,
     manifest_path: Path | None = None,
@@ -392,6 +446,7 @@ def parse_chunk_outputs(
     translations = _load_translations(translations_dir)
 
     counts: Counter[tuple[object, ...]] = Counter()
+    insertion_rows: list[dict[str, object]] = []
     total = len(aligned_nt)
     start_time = time.time()
     for index, (strain, sequence) in enumerate(aligned_nt.items(), start=1):
@@ -406,6 +461,13 @@ def parse_chunk_outputs(
                 record=record,
                 annotations=annotations,
                 translations=translations,
+            )
+        )
+        insertion_rows.extend(
+            _build_insertions_for_sequence(
+                strain=strain,
+                record=record,
+                annotations=annotations,
             )
         )
         if verbose and (index == 1 or index % progress_every == 0 or index == total):
@@ -425,22 +487,34 @@ def parse_chunk_outputs(
             "aa": key[2],
             "codon": key[3],
             "state": key[4],
-            "group_1": key[5],
-            "group_2": key[6],
-            "Year": key[7],
-            "Month": key[8],
+            **{column: key[5 + index] for index, column in enumerate(NORMALIZED_GROUP_COLUMNS)},
+            "Year": key[5 + len(NORMALIZED_GROUP_COLUMNS)],
+            "Month": key[6 + len(NORMALIZED_GROUP_COLUMNS)],
             "count": value,
         }
         for key, value in counts.items()
     ]
-    frame = pl.DataFrame(rows)
+    frame = pl.DataFrame(rows, schema=PARSED_CHUNK_SCHEMA)
     output_parquet_path.parent.mkdir(parents=True, exist_ok=True)
     frame.write_parquet(output_parquet_path)
+    output_insertions_path = output_insertions_path or output_parquet_path.with_suffix(".insertions.tsv")
+    insertions_frame = pl.DataFrame(
+        insertion_rows,
+        schema={
+            "strain": pl.Utf8,
+            "cds": pl.Utf8,
+            "position": pl.Int64,
+            "inserted_aa": pl.Utf8,
+            "inserted_nt": pl.Utf8,
+        },
+    )
+    insertions_frame.write_csv(output_insertions_path, separator="\t")
     elapsed = time.time() - start_time
     if verbose:
         sys.stderr.write(
             f"[parse-chunk] wrote {frame.height} aggregated rows for {total} sequences "
-            f"to {output_parquet_path} in {elapsed:.1f}s\n"
+            f"to {output_parquet_path} and {insertions_frame.height} insertion rows "
+            f"to {output_insertions_path} in {elapsed:.1f}s\n"
         )
         sys.stderr.flush()
 
@@ -473,4 +547,6 @@ def parse_chunk_outputs(
         "rows_written": frame.height,
         "strains_processed": len(aligned_nt),
         "output_parquet_path": str(output_parquet_path),
+        "output_insertions_path": str(output_insertions_path),
+        "insertion_rows_written": insertions_frame.height,
     }

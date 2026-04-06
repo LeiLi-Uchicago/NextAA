@@ -8,8 +8,10 @@ params.dataset_path = null
 params.dataset_name = null
 params.dataset_tag = null
 params.dataset_version = null
+params.group_by = null
 params.nextclade_version = 'nextclade3'
 params.chunk_size = 5000
+params.insertion_support_cutoff = 10
 params.pipeline_cmd = 'nextclade-usage-pipeline'
 params.nextclade_bin = 'nextclade3'
 
@@ -27,7 +29,7 @@ process DOWNLOAD_DATASET {
     publishDir params.outdir, mode: 'copy'
 
     input:
-    val dataset_name
+    val trigger
 
     output:
     path 'dataset'
@@ -73,6 +75,7 @@ process PREPARE_INPUTS {
     script:
     def datasetNameArg = params.dataset_name ? "--dataset-name '${params.dataset_name}'" : ''
     def datasetVersionArg = params.dataset_version ? "--dataset-version '${params.dataset_version}'" : ''
+    def groupByArg = params.group_by ? "--group-by '${params.group_by}'" : ''
     """
     mkdir -p chunks
     ${params.pipeline_cmd} prepare-inputs \
@@ -82,6 +85,7 @@ process PREPARE_INPUTS {
       --output-root . \
       ${datasetNameArg} \
       ${datasetVersionArg} \
+      ${groupByArg} \
       --nextclade-version '${params.nextclade_version}' \
       --chunk-size ${params.chunk_size}
     """
@@ -111,7 +115,7 @@ process RUN_NEXTCLADE {
 
 process PARSE_CHUNK {
     tag { chunk_id }
-    publishDir parsedDir, mode: 'copy', pattern: '*.parquet'
+    publishDir parsedDir, mode: 'copy', pattern: '*'
 
     input:
     tuple val(chunk_id), path(chunk_dir)
@@ -121,6 +125,7 @@ process PARSE_CHUNK {
 
     output:
     path "${chunk_id}.parquet"
+    path "${chunk_id}.insertions.tsv"
 
     script:
     """
@@ -133,6 +138,7 @@ process PARSE_CHUNK {
       --dataset-path '${dataset}' \
       --run-config-path '${run_config}' \
       --output-parquet '${chunk_id}.parquet' \
+      --output-insertions '${chunk_id}.insertions.tsv' \
       --chunk-id '${chunk_id}'
     """
 }
@@ -140,33 +146,41 @@ process PARSE_CHUNK {
 process AGGREGATE_USAGE {
     tag "aggregate"
     publishDir params.outdir, mode: 'copy', pattern: 'output_tables/*.tsv'
+    publishDir params.outdir, mode: 'copy', pattern: 'sequences_with_insertions.tsv'
 
     input:
     path parsed_files
+    path insertion_files
     path run_config
 
     output:
     path 'output_tables/*.tsv'
+    path 'sequences_with_insertions.tsv'
 
     script:
     """
     mkdir -p parsed
     cp ${parsed_files} parsed/
+    cp ${insertion_files} parsed/
     ${params.pipeline_cmd} aggregate \
       --virus '${params.virus}' \
       --parsed-root parsed \
       --run-config-path '${run_config}' \
-      --output output_tables
+      --output output_tables \
+      ${params.group_by ? "--group-by '${params.group_by}'" : ''} \
+      --insertion-support-cutoff ${params.insertion_support_cutoff} \
+      --insertions-output sequences_with_insertions.tsv
     """
 }
 
 workflow {
     fasta_ch = Channel.fromPath(params.fasta, checkIfExists: true)
     metadata_ch = Channel.value(file(params.metadata))
+    download_trigger_ch = Channel.value(true)
 
     dataset_ch = params.dataset_path \
         ? Channel.value(file(params.dataset_path))
-        : DOWNLOAD_DATASET(Channel.value(params.dataset_name))
+        : DOWNLOAD_DATASET(download_trigger_ch)
 
     prepared = PREPARE_INPUTS(fasta_ch, metadata_ch)
     run_config_ch = prepared[1].first()
@@ -186,5 +200,8 @@ workflow {
         dataset_ch
     )
 
-    AGGREGATE_USAGE(parsed.collect(), run_config_ch)
+    parsed_parquet_ch = parsed[0]
+    parsed_insertions_ch = parsed[1]
+
+    AGGREGATE_USAGE(parsed_parquet_ch.collect(), parsed_insertions_ch.collect(), run_config_ch)
 }

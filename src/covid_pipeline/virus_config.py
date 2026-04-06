@@ -7,8 +7,26 @@ import re
 
 import polars as pl
 
-REQUIRED_METADATA_COLUMNS = ("strain", "date")
-NORMALIZED_GROUP_COLUMNS = ("group_1", "group_2")
+REQUIRED_METADATA_COLUMNS = ("date",)
+STRAIN_COLUMN_CANDIDATES = ("accession", "strain")
+UNKNOWN_DATE_PATTERNS = (
+    "",
+    "XXXX",
+    "XXXX-XX",
+    "XXXX-XX-XX",
+    "unknown",
+    "Unknown",
+)
+UNKNOWN_MONTH_PATTERNS = (
+    "XX",
+    "xx",
+    "Unknown",
+    "unknown",
+)
+UNKNOWN_MONTH_LABEL = "Unknown"
+UNKNOWN_YEAR_LABEL = "Unknown"
+MAX_GROUP_FACTORS = 4
+NORMALIZED_GROUP_COLUMNS = tuple(f"group_{index}" for index in range(1, MAX_GROUP_FACTORS + 1))
 SUPPORTED_VIRUSES = ("sars-cov-2", "rsv-a", "rsv-b")
 
 
@@ -61,7 +79,7 @@ VIRUS_CONFIGS: dict[str, VirusConfig] = {
     ),
     "rsv-a": VirusConfig(
         virus="rsv-a",
-        dataset_name="nextstrain/rsv/a/EPI_ISL_412866",
+        dataset_name="rsv_a",
         dataset_version="latest-rsv-a",
         grouping_specs=(
             GroupingSpec("subclade", ("subclade", "clade", "legacy-clade")),
@@ -70,7 +88,7 @@ VIRUS_CONFIGS: dict[str, VirusConfig] = {
     ),
     "rsv-b": VirusConfig(
         virus="rsv-b",
-        dataset_name="nextstrain/rsv/b/EPI_ISL_1653999",
+        dataset_name="rsv_b",
         dataset_version="latest-rsv-b",
         grouping_specs=(
             GroupingSpec("subclade", ("subclade", "clade", "legacy-clade")),
@@ -96,17 +114,41 @@ def default_dataset_version(virus: str) -> str:
     return get_virus_config(virus).dataset_version
 
 
+def parse_group_by(raw: str | None) -> tuple[str, ...]:
+    if not raw:
+        return ()
+    values = tuple(item.strip() for item in raw.split(",") if item.strip())
+    if len(values) > MAX_GROUP_FACTORS:
+        raise ValueError(f"At most {MAX_GROUP_FACTORS} grouping columns are supported")
+    return values
+
+
 def resolve_run_config(
     *,
     virus: str,
     metadata_columns: list[str],
     dataset_name: str | None = None,
     dataset_version: str | None = None,
+    group_by: tuple[str, ...] = (),
 ) -> RunConfig:
     config = get_virus_config(virus)
     remaining = set(metadata_columns)
+    specs = (
+        tuple(
+            GroupingSpec(
+                label=value,
+                aliases=(value,) + next(
+                    (default_spec.aliases for default_spec in config.grouping_specs if value in {default_spec.label, *default_spec.aliases}),
+                    (),
+                ),
+            )
+            for value in group_by
+        )
+        if group_by
+        else config.grouping_specs
+    )
     groupings: list[ResolvedGrouping] = []
-    for index, spec in enumerate(config.grouping_specs, start=1):
+    for index, spec in enumerate(specs, start=1):
         normalized_column = f"group_{index}"
         selected = next((alias for alias in spec.aliases if alias in remaining), None)
         if selected is not None:
@@ -116,6 +158,14 @@ def resolve_run_config(
                 normalized_column=normalized_column,
                 label=selected or spec.label,
                 metadata_column=selected,
+            )
+        )
+    for index in range(len(groupings) + 1, MAX_GROUP_FACTORS + 1):
+        groupings.append(
+            ResolvedGrouping(
+                normalized_column=f"group_{index}",
+                label=f"group_{index}",
+                metadata_column=None,
             )
         )
     return RunConfig(
@@ -130,12 +180,26 @@ def normalize_metadata(frame: pl.DataFrame, run_config: RunConfig) -> pl.DataFra
     missing = [column for column in REQUIRED_METADATA_COLUMNS if column not in frame.columns]
     if missing:
         raise ValueError(f"Metadata is missing required columns: {', '.join(missing)}")
+    strain_column = next((column for column in STRAIN_COLUMN_CANDIDATES if column in frame.columns), None)
+    if strain_column is None:
+        expected = ", ".join(STRAIN_COLUMN_CANDIDATES)
+        raise ValueError(f"Metadata is missing a sequence identifier column. Expected one of: {expected}")
 
     expressions: list[pl.Expr] = [
-        pl.col("strain").cast(pl.Utf8),
+        pl.col(strain_column).cast(pl.Utf8).alias("strain"),
         pl.col("date").cast(pl.Utf8),
-        pl.col("date").str.extract(r"^(\d{4})", 1).cast(pl.Int64, strict=False).alias("Year"),
-        pl.col("date").str.extract(r"^\d{4}-(\d{2})", 1).cast(pl.Int64, strict=False).alias("Month"),
+        pl.when(pl.col("date").is_in(UNKNOWN_DATE_PATTERNS))
+        .then(pl.lit(UNKNOWN_YEAR_LABEL, dtype=pl.Utf8))
+        .otherwise(pl.col("date").str.extract(r"^(\d{4})", 1).cast(pl.Utf8))
+        .alias("Year"),
+        pl.when(pl.col("date").is_in(UNKNOWN_DATE_PATTERNS))
+        .then(pl.lit(UNKNOWN_MONTH_LABEL, dtype=pl.Utf8))
+        .when(pl.col("date").str.contains(r"^\d{4}$"))
+        .then(pl.lit(UNKNOWN_MONTH_LABEL, dtype=pl.Utf8))
+        .when(pl.col("date").str.extract(r"^\d{4}-(\w{2})", 1).is_in(UNKNOWN_MONTH_PATTERNS))
+        .then(pl.lit(UNKNOWN_MONTH_LABEL, dtype=pl.Utf8))
+        .otherwise(pl.col("date").str.extract(r"^\d{4}-(\d{2})", 1).cast(pl.Utf8))
+        .alias("Month"),
     ]
     for grouping in run_config.groupings:
         if grouping.metadata_column:
