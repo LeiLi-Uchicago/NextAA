@@ -1,0 +1,109 @@
+Metadata-Version: 2.4
+Name: covid-nextclade-pipeline
+Version: 0.1.0
+Summary: SARS-CoV-2 usage pipeline built around Nextclade outputs
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: polars>=1.8.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+
+# COVID Nextclade Pipeline
+
+Python pipeline for chunking SARS-CoV-2 FASTA inputs, running Nextclade, parsing chunk outputs, and aggregating amino-acid and codon usage summaries.
+
+## CLI
+
+Install locally:
+
+```bash
+python3 -m pip install -e .
+```
+
+Run the workflow step by step:
+
+```bash
+covid-pipeline download-dataset --output-dir run_output/dataset
+
+covid-pipeline prepare-inputs \
+  --fasta test_data/sequences.fasta \
+  --metadata test_data/metadata.tsv \
+  --output-root run_output \
+  --dataset-version latest-sars-cov-2 \
+  --nextclade-version nextclade3 \
+  --chunk-size 5000
+```
+
+Then run `covid-pipeline run-nextclade` and `covid-pipeline parse-chunk` for each chunk, followed by:
+
+```bash
+covid-pipeline aggregate \
+  --parsed-root run_output/parsed \
+  --output run_output/final_tables
+```
+
+This now writes multiple per-protein TSVs into the output folder instead of one giant TSV. Example outputs:
+
+- `run_output/final_tables/usage_S_by_Nextstrain_clade.tsv`
+- `run_output/final_tables/usage_M_by_pango_lineage.tsv`
+- `run_output/final_tables/usage_M_by_Year_month.tsv`
+
+The final TSV outputs do not include the `state` column.
+
+For long chunk parses, enable progress logging:
+
+```bash
+covid-pipeline parse-chunk \
+  --aligned-fasta run_output/nextclade/chunk_000001/aligned.fasta \
+  --ndjson run_output/nextclade/chunk_000001/results.ndjson \
+  --translations-dir run_output/nextclade/chunk_000001/translations \
+  --metadata test_data/metadata.tsv \
+  --dataset-path run_output/dataset \
+  --output-parquet run_output/parsed/chunk_000001.parquet \
+  --chunk-id chunk_000001 \
+  --verbose \
+  --progress-every 50
+```
+
+## Nextflow
+
+The repository also includes a Nextflow workflow that automates dataset download, chunk preparation, per-chunk Nextclade runs, parsing, and final aggregation.
+
+Local run:
+
+```bash
+NXF_HOME=.nxf-home nextflow run main.nf \
+  --fasta test_data/sequences.fasta \
+  --metadata test_data/metadata.tsv \
+  --outdir nf_run
+```
+
+Use an existing dataset instead of downloading:
+
+```bash
+NXF_HOME=.nxf-home nextflow run main.nf \
+  --fasta test_data/sequences.fasta \
+  --metadata test_data/metadata.tsv \
+  --dataset_path run_output/dataset \
+  --outdir nf_run
+```
+
+LSF profile:
+
+```bash
+NXF_HOME=.nxf-home nextflow run main.nf -profile lsf \
+  --fasta /path/to/sequences.fasta \
+  --metadata /path/to/metadata.tsv \
+  --outdir /path/to/output
+```
+
+Main outputs:
+
+- `nf_run/dataset/`
+- `nf_run/manifest.parquet`
+- `nf_run/chunks/`
+- `nf_run/nextclade/`
+- `nf_run/parsed/`
+- `nf_run/usage_*_by_Nextstrain_clade.tsv`
+- `nf_run/usage_*_by_pango_lineage.tsv`
+- `nf_run/usage_*_by_Year_month.tsv`
