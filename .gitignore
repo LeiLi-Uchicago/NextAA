@@ -10,3 +10,8 @@
 /RSV_data
 /nf_run_rsv_b
 /nf_test_covid
+/nf_RSVA
+/nf_RSVB
+/src/covid_pipeline/__pycache__
+/src/covid_pipeline/__pycache__
+/src/covid_pipeline/__pycache__

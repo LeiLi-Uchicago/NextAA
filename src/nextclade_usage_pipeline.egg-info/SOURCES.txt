@@ -17,4 +17,3 @@ src/nextclade_usage_pipeline.egg-info/dependency_links.txt
 src/nextclade_usage_pipeline.egg-info/entry_points.txt
 src/nextclade_usage_pipeline.egg-info/requires.txt
 src/nextclade_usage_pipeline.egg-info/top_level.txt
-tests/test_multivirus_pipeline.py

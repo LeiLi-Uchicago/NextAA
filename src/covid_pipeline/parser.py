@@ -108,7 +108,7 @@ def _parse_unknown_ranges(values: object) -> dict[str, set[int]]:
     for value in values:
         if isinstance(value, dict):
             cds = value.get("gene") or value.get("cdsName") or value.get("name")
-            start = value.get("begin") or value.get("start")
+            start = value.get("begin") or value.get("start") or value.get("pos")
             end = value.get("end") or start
             if cds and start is not None:
                 result[str(cds)].update(range(int(start), int(end) + 1))
@@ -118,6 +118,28 @@ def _parse_unknown_ranges(values: object) -> dict[str, set[int]]:
             start = int(match.group("start"))
             end = int(match.group("end") or start)
             result[match.group("cds")].update(range(start, end + 1))
+    return result
+
+
+def _parse_named_half_open_ranges(values: object) -> dict[str, set[int]]:
+    result: dict[str, set[int]] = defaultdict(set)
+    if not isinstance(values, dict):
+        return result
+    for cds, ranges in values.items():
+        if not cds or not ranges:
+            continue
+        items = ranges if isinstance(ranges, list) else [ranges]
+        for value in items:
+            if not isinstance(value, dict):
+                continue
+            begin = value.get("begin")
+            end = value.get("end")
+            if begin is None or end is None:
+                continue
+            start_pos = int(begin) + 1
+            end_pos = int(end)
+            if end_pos >= start_pos:
+                result[str(cds)].update(range(start_pos, end_pos + 1))
     return result
 
 
@@ -284,6 +306,7 @@ def _build_counts_for_sequence(
     aa_unknown = _parse_unknown_ranges(
         record.get("unknownAaRanges") or record.get("aaUnknownRanges") or record.get("unknown_ranges")
     )
+    aa_unsequenced = _parse_named_half_open_ranges(record.get("aaUnsequencedRanges"))
     aa_frameshifts = _parse_frameshifts(record.get("frameShifts") or record.get("aaFrameShifts"))
     aa_insertions = _parse_aa_insertions(record.get("aaInsertions"))
     nuc_insertions = _nuc_insertions_by_cds(_parse_nuc_insertions(record.get("insertions")), annotations)
@@ -328,6 +351,20 @@ def _build_counts_for_sequence(
                     ]
                 )
                 continue
+            if index in aa_unsequenced.get(cds, set()):
+                counts.update(
+                    [
+                        _row(
+                            cds=cds,
+                            position=position,
+                            aa=STATE_MISSING,
+                            codon="NA",
+                            state=STATE_MISSING,
+                            metadata=metadata,
+                        )
+                    ]
+                )
+                continue
             if index in aa_deletions.get(cds, set()) or residue == "-":
                 counts.update(
                     [
@@ -343,15 +380,20 @@ def _build_counts_for_sequence(
                 )
                 continue
             codon = _extract_codon(aligned_nt, annotation, index)
+            if codon == STATE_DELETION:
+                # Graph-aware Nextclade translations can still report an amino acid even when
+                # the linear aligned FASTA shows '---' for the corresponding nucleotide triplet.
+                # Treat these codons as unavailable rather than forcing a deletion call.
+                codon = "NA"
             if residue == "X" or codon == "NA":
                 counts.update(
                     [
                         _row(
                             cds=cds,
                             position=position,
-                            aa=STATE_AMBIGUOUS if residue == "X" else STATE_MISSING,
+                            aa=STATE_AMBIGUOUS if residue == "X" else residue,
                             codon="NA",
-                            state=STATE_AMBIGUOUS if residue == "X" else STATE_MISSING,
+                            state=STATE_AMBIGUOUS if residue == "X" else STATE_OBSERVED,
                             metadata=metadata,
                         )
                     ]

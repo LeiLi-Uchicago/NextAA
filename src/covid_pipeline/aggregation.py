@@ -75,6 +75,19 @@ def _aggregate_slice(frame: pl.DataFrame, group_columns: list[str]) -> pl.DataFr
     return aggregated.select(BASE_DIMS + GROUP_COLUMNS + ["count"])
 
 
+def _supported_insertions(frame: pl.DataFrame, insertion_support_cutoff: int) -> pl.DataFrame:
+    if insertion_support_cutoff <= 1:
+        return frame.filter(pl.col("state") == STATE_INSERTION).select(BASE_DIMS).unique()
+
+    return (
+        frame.filter(pl.col("state") == STATE_INSERTION)
+        .group_by(BASE_DIMS)
+        .agg(pl.sum("count").alias("total_count"))
+        .filter(pl.col("total_count") >= insertion_support_cutoff)
+        .select(BASE_DIMS)
+    )
+
+
 def _collapse_for_output(frame: pl.DataFrame) -> pl.DataFrame:
     return (
         frame.group_by(FINAL_BASE_DIMS + GROUP_COLUMNS)
@@ -87,13 +100,7 @@ def _filter_low_support_insertions(frame: pl.DataFrame, insertion_support_cutoff
     if insertion_support_cutoff <= 1:
         return frame
 
-    supported = (
-        frame.filter(pl.col("state") == STATE_INSERTION)
-        .group_by(BASE_DIMS)
-        .agg(pl.sum("count").alias("total_count"))
-        .filter(pl.col("total_count") >= insertion_support_cutoff)
-        .select(BASE_DIMS)
-    )
+    supported = _supported_insertions(frame, insertion_support_cutoff)
     if supported.height == 0:
         return frame.filter(pl.col("state") != STATE_INSERTION)
 
@@ -213,6 +220,7 @@ def aggregate_usage(
         run_config = resolve_run_config(virus=virus, metadata_columns=[], group_by=group_by)
 
     frame = pl.concat([_read_parsed_file(path) for path in files], how="vertical")
+    supported_insertions = _supported_insertions(frame, insertion_support_cutoff)
     group_columns = [grouping.normalized_column for grouping in run_config.groupings if grouping.metadata_column]
     slices = [
         _aggregate_slice(frame, []),
@@ -225,7 +233,17 @@ def aggregate_usage(
         .group_by(BASE_DIMS + GROUP_COLUMNS)
         .agg(pl.sum("count").alias("count"))
     )
-    result = _filter_low_support_insertions(result, insertion_support_cutoff)
+    if insertion_support_cutoff > 1:
+        if supported_insertions.height == 0:
+            result = result.filter(pl.col("state") != STATE_INSERTION)
+        else:
+            result = result.join(
+                supported_insertions.with_columns(pl.lit(True).alias("_keep")),
+                on=BASE_DIMS,
+                how="left",
+            ).filter(
+                (pl.col("state") != STATE_INSERTION) | pl.col("_keep").fill_null(False)
+            ).drop("_keep")
     collapsed = _collapse_for_output(result)
 
     if output_path.suffix == ".parquet":

@@ -41,6 +41,7 @@ nextclade-usage-pipeline prepare-inputs \
   --virus rsv-a \
   --fasta test_data/sequences.fasta \
   --metadata test_data/metadata.tsv \
+  --group-by subclade \
   --output-root run_output
 ```
 
@@ -51,6 +52,7 @@ nextclade-usage-pipeline aggregate \
   --virus rsv-a \
   --parsed-root run_output/parsed \
   --run-config-path run_output/run_config.json \
+  --group-by subclade \
   --output run_output/final_tables
 ```
 
@@ -59,6 +61,13 @@ Outputs are written per CDS and per grouping that exists in the metadata for the
 - `run_output/final_tables/usage_S_by_Nextstrain_clade.tsv`
 - `run_output/final_tables/usage_G_by_subclade.tsv`
 - `run_output/final_tables/usage_F_by_Year_month.tsv`
+- `run_output/final_tables/sequences_with_insertions.tsv`
+
+Grouping-specific TSVs now also include `Year` and `Month`, so you can filter clade/genotype outputs by time later without rebuilding the tables.
+
+Low-support insertions are filtered from the usage tables by default using `--insertion-support-cutoff 10`. This does not change the raw `sequences_with_insertions.tsv` output, which still contains all detected insertions.
+
+`sequences_with_insertions.tsv` includes `supporting_strains` and `in_usage_tables` columns so you can see whether each insertion passed the usage-table cutoff.
 
 For long chunk parses, enable progress logging:
 
@@ -78,6 +87,7 @@ nextclade-usage-pipeline parse-chunk \
 ```
 
 `prepare-inputs` writes `run_config.json`, which records the resolved grouping columns for the run. `parse-chunk` and `aggregate` should use that file when available.
+You can override the default grouping columns with `--group-by col1,col2`.
 
 ## Nextflow
 
@@ -100,6 +110,7 @@ NXF_HOME=.nxf-home nextflow run main.nf \
   --virus rsv-b \
   --fasta test_data/sequences.fasta \
   --metadata test_data/metadata.tsv \
+  --insertion_support_cutoff 10 \
   --outdir nf_run
 ```
 
@@ -133,3 +144,4 @@ Main outputs:
 - `nf_run/nextclade/`
 - `nf_run/parsed/`
 - `nf_run/usage_*_by_*.tsv`
+- `nf_run/sequences_with_insertions.tsv`

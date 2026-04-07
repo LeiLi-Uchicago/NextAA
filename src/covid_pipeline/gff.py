@@ -52,10 +52,12 @@ def load_cds_annotations(dataset_path: Path) -> dict[str, CDSAnnotation]:
                 continue
             start, end, strand = int(parts[3]), int(parts[4]), parts[6]
             attrs = _parse_attributes(parts[8])
+            # Prefer the most specific CDS label. RSV-A annotates both M2 ORFs with
+            # gene=M2 but distinguishes them via gene_name/Name as M2-1 and M2-2.
             name = (
-                attrs.get("gene")
-                or attrs.get("gene_name")
+                attrs.get("gene_name")
                 or attrs.get("Name")
+                or attrs.get("gene")
                 or attrs.get("product")
                 or attrs.get("ID")
             )
