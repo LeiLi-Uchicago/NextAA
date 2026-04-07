@@ -10,7 +10,7 @@ from pathlib import Path
 
 import polars as pl
 
-from .chunking import load_and_validate_metadata
+from .chunking import load_and_validate_metadata, read_metadata_tsv
 from .constants import (
     STATE_AMBIGUOUS,
     STATE_DELETION,
@@ -478,7 +478,7 @@ def parse_chunk_outputs(
     run_config = (
         load_run_config(run_config_path)
         if run_config_path and run_config_path.exists()
-        else resolve_run_config(virus=virus, metadata_columns=pl.read_csv(metadata_path, separator="\t", n_rows=10).columns)
+        else resolve_run_config(virus=virus, metadata_columns=read_metadata_tsv(metadata_path, n_rows=10).columns)
     )
     metadata = load_and_validate_metadata(metadata_path, run_config)
     metadata_map = {row["strain"]: row for row in metadata.iter_rows(named=True)}

@@ -55,14 +55,23 @@ def _build_fasta_alias_lookup(strains: list[str]) -> dict[str, str]:
     return alias_lookup
 
 
-def load_and_validate_metadata(metadata_path: Path, run_config: RunConfig) -> pl.DataFrame:
-    metadata = pl.read_csv(
+def read_metadata_tsv(metadata_path: Path, *, n_rows: int | None = None) -> pl.DataFrame:
+    header = metadata_path.open("r", encoding="utf-8").readline().rstrip("\n").rstrip("\r")
+    columns = header.split("\t") if header else []
+    schema_overrides = {column: pl.Utf8 for column in columns if column}
+    return pl.read_csv(
         metadata_path,
         separator="\t",
         try_parse_dates=False,
         null_values=["?", ""],
-        infer_schema_length=10000,
+        infer_schema_length=0,
+        schema_overrides=schema_overrides,
+        n_rows=n_rows,
     )
+
+
+def load_and_validate_metadata(metadata_path: Path, run_config: RunConfig) -> pl.DataFrame:
+    metadata = read_metadata_tsv(metadata_path)
     return normalize_metadata(metadata, run_config)
 
 
@@ -221,14 +230,7 @@ def prepare_inputs(
     if chunk_size <= 0:
         raise ValueError("chunk_size must be greater than 0")
 
-    metadata_probe = pl.read_csv(
-        metadata_path,
-        separator="\t",
-        try_parse_dates=False,
-        null_values=["?", ""],
-        infer_schema_length=10000,
-        n_rows=10,
-    )
+    metadata_probe = read_metadata_tsv(metadata_path, n_rows=10)
     run_config = resolve_run_config(
         virus=virus,
         metadata_columns=metadata_probe.columns,

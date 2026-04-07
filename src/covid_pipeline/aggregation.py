@@ -5,6 +5,7 @@ from pathlib import Path
 import polars as pl
 
 from .io_utils import should_ignore_path
+from .chunking import read_metadata_tsv
 from .virus_config import (
     NORMALIZED_GROUP_COLUMNS,
     RunConfig,
@@ -214,7 +215,7 @@ def aggregate_usage(
     if run_config_path and run_config_path.exists():
         run_config = load_run_config(run_config_path)
     elif metadata_path is not None:
-        probe = pl.read_csv(metadata_path, separator="\t", n_rows=10)
+        probe = read_metadata_tsv(metadata_path, n_rows=10)
         run_config = resolve_run_config(virus=virus, metadata_columns=probe.columns, group_by=group_by)
     else:
         run_config = resolve_run_config(virus=virus, metadata_columns=[], group_by=group_by)
