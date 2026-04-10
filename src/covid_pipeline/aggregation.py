@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import csv
 
 import polars as pl
 
@@ -74,6 +75,33 @@ def _aggregate_slice(frame: pl.DataFrame, group_columns: list[str]) -> pl.DataFr
             dtype = pl.Utf8
             aggregated = aggregated.with_columns(pl.lit(None, dtype=dtype).alias(column))
     return aggregated.select(BASE_DIMS + GROUP_COLUMNS + ["count"])
+
+
+def _sum_counts(frame: pl.DataFrame, key_columns: list[str], *, count_column: str = "count") -> pl.DataFrame:
+    if frame.height == 0:
+        schema = {column: frame.schema[column] for column in key_columns if column in frame.schema}
+        schema[count_column] = pl.Int64
+        return pl.DataFrame(schema=schema)
+    return frame.group_by(key_columns).agg(pl.sum(count_column).alias(count_column))
+
+
+def _accumulate_counts(
+    accumulator: pl.DataFrame | None,
+    frame: pl.DataFrame,
+    key_columns: list[str],
+    *,
+    count_column: str = "count",
+) -> pl.DataFrame:
+    if frame.height == 0:
+        if accumulator is None:
+            schema = {column: frame.schema[column] for column in key_columns if column in frame.schema}
+            schema[count_column] = pl.Int64
+            return pl.DataFrame(schema=schema)
+        return accumulator
+    grouped = _sum_counts(frame, key_columns, count_column=count_column)
+    if accumulator is None or accumulator.height == 0:
+        return grouped
+    return _sum_counts(pl.concat([accumulator, grouped], how="vertical"), key_columns, count_column=count_column)
 
 
 def _supported_insertions(frame: pl.DataFrame, insertion_support_cutoff: int) -> pl.DataFrame:
@@ -220,19 +248,36 @@ def aggregate_usage(
     else:
         run_config = resolve_run_config(virus=virus, metadata_columns=[], group_by=group_by)
 
-    frame = pl.concat([_read_parsed_file(path) for path in files], how="vertical")
-    supported_insertions = _supported_insertions(frame, insertion_support_cutoff)
     group_columns = [grouping.normalized_column for grouping in run_config.groupings if grouping.metadata_column]
-    slices = [
-        _aggregate_slice(frame, []),
-        _aggregate_slice(frame, ["Year", "Month"]),
-    ]
-    for column in group_columns:
-        slices.append(_aggregate_slice(frame, [column, "Year", "Month"]))
-    result = (
-        pl.concat(slices, how="vertical")
-        .group_by(BASE_DIMS + GROUP_COLUMNS)
-        .agg(pl.sum("count").alias("count"))
+    result: pl.DataFrame | None = None
+    insertion_support_counts: pl.DataFrame | None = None
+    result_keys = BASE_DIMS + GROUP_COLUMNS
+    insertion_keys = BASE_DIMS
+
+    for path in files:
+        frame = _read_parsed_file(path)
+        insertion_support_counts = _accumulate_counts(
+            insertion_support_counts,
+            frame.filter(pl.col("state") == STATE_INSERTION).select(BASE_DIMS + ["count"]),
+            insertion_keys,
+        )
+
+        chunk_slices = [
+            _aggregate_slice(frame, []),
+            _aggregate_slice(frame, ["Year", "Month"]),
+        ]
+        for column in group_columns:
+            chunk_slices.append(_aggregate_slice(frame, [column, "Year", "Month"]))
+        chunk_result = _sum_counts(pl.concat(chunk_slices, how="vertical"), result_keys)
+        result = _accumulate_counts(result, chunk_result, result_keys)
+
+    if result is None:
+        result = pl.DataFrame(schema={**PARSED_AGG_SCHEMA, "count": pl.Int64})
+
+    supported_insertions = (
+        pl.DataFrame(schema={column: PARSED_AGG_SCHEMA[column] for column in BASE_DIMS})
+        if insertion_support_counts is None or insertion_support_counts.height == 0
+        else insertion_support_counts.filter(pl.col("count") >= insertion_support_cutoff).select(BASE_DIMS)
     )
     if insertion_support_cutoff > 1:
         if supported_insertions.height == 0:
@@ -280,23 +325,72 @@ def aggregate_insertions(
         "inserted_nt": pl.Utf8,
     }
     if files:
-        frame = pl.concat([pl.read_csv(path, separator="\t", schema_overrides=schema) for path in files], how="vertical")
-        frame = frame.unique()
-    else:
-        frame = pl.DataFrame(schema=schema)
-    support = _insertion_support_table(frame, insertion_support_cutoff)
-    if support.height > 0:
-        frame = frame.join(support, on=["cds", "position", "inserted_aa"], how="left")
-    else:
-        frame = frame.with_columns(
-            pl.lit(None, dtype=pl.Int64).alias("supporting_strains"),
-            pl.lit(None, dtype=pl.Utf8).alias("in_usage_tables"),
+        support_counts: pl.DataFrame | None = None
+        total_rows = 0
+        for path in files:
+            frame = pl.read_csv(path, separator="\t", schema_overrides=schema).unique()
+            total_rows += frame.height
+            support_counts = _accumulate_counts(
+                support_counts,
+                frame.group_by(["cds", "position", "inserted_aa"]).agg(pl.len().alias("count")),
+                ["cds", "position", "inserted_aa"],
+            )
+        support = (
+            pl.DataFrame(
+                schema={
+                    "cds": pl.Utf8,
+                    "position": pl.Int64,
+                    "inserted_aa": pl.Utf8,
+                    "supporting_strains": pl.Int64,
+                    "in_usage_tables": pl.Utf8,
+                }
+            )
+            if support_counts is None
+            else support_counts.rename({"count": "supporting_strains"}).with_columns(
+                pl.when(pl.col("supporting_strains") >= insertion_support_cutoff)
+                .then(pl.lit("included"))
+                .otherwise(pl.lit("ignored"))
+                .alias("in_usage_tables")
+            )
         )
-    frame = frame.sort(["strain", "cds", "position", "inserted_aa"])
+    else:
+        total_rows = 0
+        support = pl.DataFrame(
+            schema={
+                "cds": pl.Utf8,
+                "position": pl.Int64,
+                "inserted_aa": pl.Utf8,
+                "supporting_strains": pl.Int64,
+                "in_usage_tables": pl.Utf8,
+            }
+        )
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    frame.write_csv(output_path, separator="\t")
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerow(
+            [
+                "strain",
+                "cds",
+                "position",
+                "inserted_aa",
+                "inserted_nt",
+                "supporting_strains",
+                "in_usage_tables",
+            ]
+        )
+        if files:
+            for path in files:
+                frame = (
+                    pl.read_csv(path, separator="\t", schema_overrides=schema)
+                    .unique()
+                    .join(support, on=["cds", "position", "inserted_aa"], how="left")
+                    .sort(["strain", "cds", "position", "inserted_aa"])
+                )
+                for row in frame.iter_rows():
+                    writer.writerow(row)
     return {
-        "rows_written": frame.height,
+        "rows_written": total_rows,
         "output_path": str(output_path),
         "input_files": len(files),
         "insertion_support_cutoff": insertion_support_cutoff,
