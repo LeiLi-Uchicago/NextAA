@@ -35,6 +35,24 @@ nextclade-usage-pipeline prepare-inputs \
   --output-root run_output
 ```
 
+Prepare and run a custom Nextclade-supported species with explicit dataset settings:
+
+```bash
+nextclade-usage-pipeline download-dataset \
+  --virus avian-flu \
+  --dataset-name community/avian-flu/example \
+  --output-dir run_output/dataset
+
+nextclade-usage-pipeline prepare-inputs \
+  --virus avian-flu \
+  --dataset-name community/avian-flu/example \
+  --dataset-version 2026-05-05 \
+  --fasta test_data/sequences.fasta \
+  --metadata test_data/metadata.tsv \
+  --group-by clade \
+  --output-root run_output
+```
+
 Then run `nextclade-usage-pipeline run-nextclade` and `nextclade-usage-pipeline parse-chunk` for each chunk, followed by:
 
 ```bash
@@ -101,6 +119,19 @@ NXF_HOME=.nxf-home nextflow run main.nf \
   --fasta test_data/sequences.fasta \
   --metadata test_data/metadata.tsv \
   --insertion_support_cutoff 10 \
+  --outdir nf_run
+```
+
+Local run with a custom Nextclade-supported species:
+
+```bash
+NXF_HOME=.nxf-home nextflow run main.nf \
+  --virus avian-flu \
+  --dataset_name community/avian-flu/example \
+  --dataset_version 2026-05-05 \
+  --fasta test_data/sequences.fasta \
+  --metadata test_data/metadata.tsv \
+  --group_by clade \
   --outdir nf_run
 ```
 
