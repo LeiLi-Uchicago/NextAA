@@ -70,6 +70,8 @@ Outputs are written per CDS and per grouping that exists in the metadata for the
 - `run_output/final_tables/usage_G_by_subclade.tsv`
 - `run_output/final_tables/usage_F_by_Year_month.tsv`
 - `run_output/final_tables/sequences_with_insertions.tsv`
+- `run_output/codon_validation_report.csv`
+- `run_output/codon_validation_report_summary.csv`
 
 Grouping-specific TSVs now also include `Year` and `Month`, so you can filter clade/genotype outputs by time later without rebuilding the tables.
 
@@ -77,12 +79,15 @@ Low-support insertions are filtered from the usage tables by default using `--in
 
 `sequences_with_insertions.tsv` includes `supporting_strains` and `in_usage_tables` columns so you can see whether each insertion passed the usage-table cutoff.
 
+Codons in usage tables are recovered from each strain's original nucleotide sequence and Nextclade translation, not from aligned FASTA coordinates. The aggregation step also writes codon validation CSV reports for `usage_*_by_Year_month.tsv` tables.
+
 For long chunk parses, enable progress logging:
 
 ```bash
 nextclade-usage-pipeline parse-chunk \
   --virus sars-cov-2 \
   --aligned-fasta run_output/nextclade/chunk_000001/aligned.fasta \
+  --raw-fasta run_output/chunks/chunk_000001.fasta \
   --ndjson run_output/nextclade/chunk_000001/results.ndjson \
   --translations-dir run_output/nextclade/chunk_000001/translations \
   --metadata test_data/metadata.tsv \
@@ -100,6 +105,8 @@ You can override the default grouping columns with `--group-by col1,col2`.
 ## Nextflow
 
 The repository also includes a Nextflow workflow that automates dataset download, chunk preparation, per-chunk Nextclade runs, parsing, and final aggregation.
+
+By default, the workflow runs the pipeline directly from source with `PYTHONPATH=${projectDir}/src python -m covid_pipeline.cli`; the Python runner still invokes the configured `nextclade3` binary for Nextclade itself.
 
 Local run with SARS-CoV-2 defaults:
 
@@ -166,3 +173,5 @@ Main outputs:
 - `nf_run/parsed/`
 - `nf_run/usage_*_by_*.tsv`
 - `nf_run/sequences_with_insertions.tsv`
+- `nf_run/codon_validation_report.csv`
+- `nf_run/codon_validation_report_summary.csv`

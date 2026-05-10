@@ -6,6 +6,7 @@ import csv
 import polars as pl
 
 from .io_utils import should_ignore_path
+from .codon_validator import validate_codon_tables
 from .chunking import read_metadata_tsv
 from .virus_config import (
     NORMALIZED_GROUP_COLUMNS,
@@ -231,6 +232,8 @@ def aggregate_usage(
     *,
     parsed_root: Path,
     output_path: Path,
+    validation_report_path: Path | None = None,
+    validation_summary_path: Path | None = None,
     virus: str = "sars-cov-2",
     metadata_path: Path | None = None,
     run_config_path: Path | None = None,
@@ -297,9 +300,20 @@ def aggregate_usage(
         collapsed.write_parquet(output_path)
         written_files = [str(output_path)]
         resolved_output = str(output_path)
+        validation_result: dict[str, object] = {}
     else:
         written_files = _write_grouped_tsvs(collapsed, output_path, run_config)
         resolved_output = str(output_path)
+        default_validation_root = output_path.parent
+        validation_report_path = validation_report_path or default_validation_root / "codon_validation_report.csv"
+        validation_summary_path = validation_summary_path or default_validation_root / "codon_validation_report_summary.csv"
+        validation_result = validate_codon_tables(
+            count_root=output_path,
+            output_report_path=validation_report_path,
+            output_summary_path=validation_summary_path,
+            year_month_only=True,
+        )
+        written_files.extend([str(validation_report_path), str(validation_summary_path)])
     return {
         "rows_written": collapsed.height,
         "output_path": resolved_output,
@@ -307,6 +321,7 @@ def aggregate_usage(
         "virus": run_config.virus,
         "insertion_support_cutoff": insertion_support_cutoff,
         "written_files": written_files,
+        **validation_result,
     }
 
 

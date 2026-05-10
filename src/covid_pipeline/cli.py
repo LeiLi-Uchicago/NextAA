@@ -8,7 +8,7 @@ from .aggregation import aggregate_insertions, aggregate_usage
 from .chunking import prepare_inputs
 from .nextclade_runner import download_dataset, run_nextclade_chunk
 from .parser import parse_chunk_outputs
-from .virus_config import SUPPORTED_VIRUSES, default_dataset_name, default_dataset_version, parse_group_by
+from .virus_config import default_dataset_name, default_dataset_version, parse_group_by
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -16,14 +16,14 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     download = subparsers.add_parser("download-dataset")
-    download.add_argument("--virus", choices=SUPPORTED_VIRUSES, default="sars-cov-2")
+    download.add_argument("--virus", default="sars-cov-2")
     download.add_argument("--output-dir", required=True, type=Path)
     download.add_argument("--dataset-name")
     download.add_argument("--tag")
     download.add_argument("--nextclade-bin", default="nextclade3")
 
     prepare = subparsers.add_parser("prepare-inputs")
-    prepare.add_argument("--virus", choices=SUPPORTED_VIRUSES, default="sars-cov-2")
+    prepare.add_argument("--virus", default="sars-cov-2")
     prepare.add_argument("--fasta", required=True, type=Path)
     prepare.add_argument("--metadata", required=True, type=Path)
     prepare.add_argument("--output-root", required=True, type=Path)
@@ -42,8 +42,9 @@ def _build_parser() -> argparse.ArgumentParser:
     runner.add_argument("--nextclade-bin", default="nextclade3")
 
     parse = subparsers.add_parser("parse-chunk")
-    parse.add_argument("--virus", choices=SUPPORTED_VIRUSES, default="sars-cov-2")
+    parse.add_argument("--virus", default="sars-cov-2")
     parse.add_argument("--aligned-fasta", required=True, type=Path)
+    parse.add_argument("--raw-fasta", type=Path)
     parse.add_argument("--ndjson", required=True, type=Path)
     parse.add_argument("--translations-dir", required=True, type=Path)
     parse.add_argument("--metadata", required=True, type=Path)
@@ -57,12 +58,14 @@ def _build_parser() -> argparse.ArgumentParser:
     parse.add_argument("--progress-every", type=int, default=100)
 
     aggregate = subparsers.add_parser("aggregate")
-    aggregate.add_argument("--virus", choices=SUPPORTED_VIRUSES, default="sars-cov-2")
+    aggregate.add_argument("--virus", default="sars-cov-2")
     aggregate.add_argument("--parsed-root", required=True, type=Path)
     aggregate.add_argument("--output", required=True, type=Path)
     aggregate.add_argument("--metadata", type=Path)
     aggregate.add_argument("--run-config-path", type=Path)
     aggregate.add_argument("--insertions-output", type=Path)
+    aggregate.add_argument("--codon-validation-report", type=Path)
+    aggregate.add_argument("--codon-validation-summary", type=Path)
     aggregate.add_argument("--insertion-support-cutoff", type=int, default=10)
     aggregate.add_argument("--group-by")
 
@@ -105,6 +108,7 @@ def main() -> None:
     elif args.command == "parse-chunk":
         result = parse_chunk_outputs(
             aligned_fasta_path=args.aligned_fasta,
+            raw_fasta_path=args.raw_fasta,
             ndjson_path=args.ndjson,
             translations_dir=args.translations_dir,
             metadata_path=args.metadata,
@@ -122,6 +126,8 @@ def main() -> None:
         usage_result = aggregate_usage(
             parsed_root=args.parsed_root,
             output_path=args.output,
+            validation_report_path=args.codon_validation_report,
+            validation_summary_path=args.codon_validation_summary,
             virus=args.virus,
             metadata_path=args.metadata,
             run_config_path=args.run_config_path,

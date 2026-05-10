@@ -12,7 +12,7 @@ params.group_by = null
 params.nextclade_version = 'nextclade3'
 params.chunk_size = 5000
 params.insertion_support_cutoff = 10
-params.pipeline_cmd = 'nextclade-usage-pipeline'
+params.pipeline_cmd = "PYTHONPATH=${projectDir}/src python -m covid_pipeline.cli"
 params.nextclade_bin = 'nextclade3'
 
 if( !params.fasta ) error "Missing required parameter: --fasta"
@@ -96,20 +96,19 @@ process RUN_NEXTCLADE {
     publishDir nextcladeDir, mode: 'copy'
 
     input:
-    tuple path(chunk_fasta), path(dataset)
+    tuple val(chunk_id), path(chunk_fasta), path(dataset)
 
     output:
-    tuple val(chunk_fasta.baseName), path("${chunk_fasta.baseName}")
+    tuple val(chunk_id), path("${chunk_id}")
 
     script:
-    def chunkId = chunk_fasta.baseName
     """
     ${params.pipeline_cmd} run-nextclade \
       --chunk-fasta '${chunk_fasta}' \
       --dataset-path '${dataset}' \
       --output-root . \
-      --chunk-id '${chunkId}'
-    mv nextclade/${chunkId} ${chunkId}
+      --chunk-id '${chunk_id}'
+    mv nextclade/${chunk_id} ${chunk_id}
     """
 }
 
@@ -118,7 +117,7 @@ process PARSE_CHUNK {
     publishDir parsedDir, mode: 'copy', pattern: '*'
 
     input:
-    tuple val(chunk_id), path(chunk_dir)
+    tuple val(chunk_id), path(chunk_dir), path(raw_fasta)
     path metadata
     path run_config
     path dataset
@@ -132,6 +131,7 @@ process PARSE_CHUNK {
     ${params.pipeline_cmd} parse-chunk \
       --virus '${params.virus}' \
       --aligned-fasta '${chunk_dir}/aligned.fasta' \
+      --raw-fasta '${raw_fasta}' \
       --ndjson '${chunk_dir}/results.ndjson' \
       --translations-dir '${chunk_dir}/translations' \
       --metadata '${metadata}' \
@@ -146,6 +146,7 @@ process PARSE_CHUNK {
 process AGGREGATE_USAGE {
     tag "aggregate"
     publishDir params.outdir, mode: 'copy', pattern: 'output_tables/*.tsv'
+    publishDir params.outdir, mode: 'copy', pattern: '*.csv'
     publishDir params.outdir, mode: 'copy', pattern: 'sequences_with_insertions.tsv'
 
     input:
@@ -155,6 +156,7 @@ process AGGREGATE_USAGE {
 
     output:
     path 'output_tables/*.tsv'
+    path '*.csv'
     path 'sequences_with_insertions.tsv'
 
     script:
@@ -169,6 +171,8 @@ process AGGREGATE_USAGE {
       --output output_tables \
       ${params.group_by ? "--group-by '${params.group_by}'" : ''} \
       --insertion-support-cutoff ${params.insertion_support_cutoff} \
+      --codon-validation-report codon_validation_report.csv \
+      --codon-validation-summary codon_validation_report_summary.csv \
       --insertions-output sequences_with_insertions.tsv
     """
 }
@@ -187,14 +191,20 @@ workflow {
     cleaned_metadata_ch = prepared[2].first()
     chunks_ch = prepared[5]
 
-    chunk_pairs = chunks_ch
+    raw_chunks_ch = chunks_ch
         .flatten()
+
+    chunk_pairs = raw_chunks_ch
+        .map { chunk_fasta -> tuple(chunk_fasta.baseName, chunk_fasta) }
         .combine(dataset_ch)
 
     nextclade_runs = RUN_NEXTCLADE(chunk_pairs)
+    parse_inputs = nextclade_runs.join(
+        raw_chunks_ch.map { chunk_fasta -> tuple(chunk_fasta.baseName, chunk_fasta) }
+    )
 
     parsed = PARSE_CHUNK(
-        nextclade_runs,
+        parse_inputs,
         cleaned_metadata_ch,
         run_config_ch,
         dataset_ch

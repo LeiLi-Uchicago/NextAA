@@ -19,6 +19,7 @@ from .constants import (
     STATE_MISSING,
     STATE_OBSERVED,
 )
+from .codon_recovery import CodonMapping, recover_codons_for_aa_sequence
 from .gff import CDSAnnotation, load_cds_annotations
 from .io_utils import read_fasta_map, should_ignore_path
 from .manifest import current_timestamp, load_manifest, save_manifest
@@ -293,12 +294,13 @@ def _row(
 
 def _build_counts_for_sequence(
     *,
-    aligned_nt: str,
+    raw_nt: str,
+    strain: str,
     metadata: dict[str, object],
     record: dict,
     annotations: dict[str, CDSAnnotation],
     translations: dict[str, dict[str, str]],
-) -> Counter[tuple[object, ...]]:
+) -> tuple[Counter[tuple[object, ...]], list[dict[str, object]]]:
     aa_deletions = {
         cds: positions
         for cds, positions in _parse_unknown_ranges(record.get("aaDeletions")).items()
@@ -312,12 +314,31 @@ def _build_counts_for_sequence(
     nuc_insertions = _nuc_insertions_by_cds(_parse_nuc_insertions(record.get("insertions")), annotations)
 
     counts: Counter[tuple[object, ...]] = Counter()
+    validation_rows: list[dict[str, object]] = []
     for cds, sequence_map in translations.items():
         seq_name = record.get("seqName") or record.get("name") or record.get("seq_name")
         if seq_name not in sequence_map or cds not in annotations:
             continue
         aa_sequence = sequence_map[seq_name]
-        annotation = annotations[cds]
+        codon_recovery = recover_codons_for_aa_sequence(raw_nt, aa_sequence)
+        recovered_by_position: dict[int, CodonMapping] = {
+            mapping.aa_position: mapping for mapping in codon_recovery.codons
+        }
+        for mapping in codon_recovery.codons:
+            validation_rows.append(
+                {
+                    "strain": strain,
+                    "cds": cds,
+                    "position": _position_label(cds, mapping.aa_position),
+                    "aa": mapping.aa,
+                    "codon": mapping.codon,
+                    "codon_status": mapping.codon_status,
+                    "validation_category": mapping.validation_category,
+                    "recovery_method": codon_recovery.method,
+                    "orientation": codon_recovery.orientation,
+                    "frame": codon_recovery.frame,
+                }
+            )
         terminal_gap_positions = _terminal_gap_positions(aa_sequence)
         for index, residue in enumerate(aa_sequence, start=1):
             if index in terminal_gap_positions:
@@ -379,12 +400,7 @@ def _build_counts_for_sequence(
                     ]
                 )
                 continue
-            codon = _extract_codon(aligned_nt, annotation, index)
-            if codon == STATE_DELETION:
-                # Graph-aware Nextclade translations can still report an amino acid even when
-                # the linear aligned FASTA shows '---' for the corresponding nucleotide triplet.
-                # Treat these codons as unavailable rather than forcing a deletion call.
-                codon = "NA"
+            codon = recovered_by_position.get(index).codon if index in recovered_by_position else "NA"
             if residue == "X" or codon == "NA":
                 counts.update(
                     [
@@ -392,7 +408,7 @@ def _build_counts_for_sequence(
                             cds=cds,
                             position=position,
                             aa=STATE_AMBIGUOUS if residue == "X" else residue,
-                            codon="NA",
+                            codon=codon,
                             state=STATE_AMBIGUOUS if residue == "X" else STATE_OBSERVED,
                             metadata=metadata,
                         )
@@ -433,7 +449,7 @@ def _build_counts_for_sequence(
                     )
                 ]
             )
-    return counts
+    return counts, validation_rows
 
 
 def _build_insertions_for_sequence(
@@ -462,6 +478,7 @@ def _build_insertions_for_sequence(
 def parse_chunk_outputs(
     *,
     aligned_fasta_path: Path,
+    raw_fasta_path: Path | None = None,
     ndjson_path: Path,
     translations_dir: Path,
     metadata_path: Path,
@@ -484,27 +501,32 @@ def parse_chunk_outputs(
     metadata_map = {row["strain"]: row for row in metadata.iter_rows(named=True)}
     annotations = load_cds_annotations(dataset_path)
     aligned_nt = read_fasta_map(aligned_fasta_path)
+    raw_nt = read_fasta_map(raw_fasta_path) if raw_fasta_path else aligned_nt
     records = _load_ndjson(ndjson_path)
     translations = _load_translations(translations_dir)
 
     counts: Counter[tuple[object, ...]] = Counter()
+    validation_rows: list[dict[str, object]] = []
     insertion_rows: list[dict[str, object]] = []
     total = len(aligned_nt)
     start_time = time.time()
     for index, (strain, sequence) in enumerate(aligned_nt.items(), start=1):
         if strain not in metadata_map:
             raise ValueError(f"Aligned FASTA strain {strain} missing from metadata")
+        if strain not in raw_nt:
+            raise ValueError(f"Aligned FASTA strain {strain} missing from raw FASTA")
         record = records.get(strain, {})
         record.setdefault("seqName", strain)
-        counts.update(
-            _build_counts_for_sequence(
-                aligned_nt=sequence,
-                metadata=metadata_map[strain],
-                record=record,
-                annotations=annotations,
-                translations=translations,
-            )
+        sequence_counts, sequence_validation_rows = _build_counts_for_sequence(
+            raw_nt=raw_nt[strain],
+            strain=strain,
+            metadata=metadata_map[strain],
+            record=record,
+            annotations=annotations,
+            translations=translations,
         )
+        counts.update(sequence_counts)
+        validation_rows.extend(sequence_validation_rows)
         insertion_rows.extend(
             _build_insertions_for_sequence(
                 strain=strain,

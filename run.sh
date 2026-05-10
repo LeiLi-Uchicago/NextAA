@@ -20,3 +20,16 @@ NXF_HOME=/tmp/.nxf-home nextflow run main.nf \
   --group_by clade \
   --insertion_support_cutoff 10 \
   --outdir nf_RSVA
+
+
+NXF_HOME=.nxf-home nextflow run main.nf \
+  --virus chikv \
+  --dataset_name community/v-gen-lab/chikV/genotypes \
+  --dataset_version 2026-04-14 \
+  --fasta Chikv_data/sequences.fasta \
+  --metadata Chikv_data/metadata.tsv \
+  --group_by clade \
+  --outdir nf_chikv
+
+nextclade3 dataset list --only-names
+nextclade3 dataset get --name=community/v-gen-lab/chikV/genotypes --output-dir=chikV_ref

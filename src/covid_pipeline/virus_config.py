@@ -131,7 +131,24 @@ def resolve_run_config(
     dataset_version: str | None = None,
     group_by: tuple[str, ...] = (),
 ) -> RunConfig:
-    config = get_virus_config(virus)
+    if virus in VIRUS_CONFIGS:
+        config = get_virus_config(virus)
+    else:
+        if not dataset_name:
+            raise ValueError(f"Custom virus '{virus}' requires --dataset-name")
+        if not dataset_version:
+            raise ValueError(f"Custom virus '{virus}' requires --dataset-version")
+        inferred_groupings = group_by or tuple(
+            column
+            for column in metadata_columns
+            if column not in {*REQUIRED_METADATA_COLUMNS, *STRAIN_COLUMN_CANDIDATES}
+        )[:MAX_GROUP_FACTORS]
+        config = VirusConfig(
+            virus=virus,
+            dataset_name=dataset_name,
+            dataset_version=dataset_version,
+            grouping_specs=tuple(GroupingSpec(column, (column,)) for column in inferred_groupings),
+        )
     remaining = set(metadata_columns)
     specs = (
         tuple(
