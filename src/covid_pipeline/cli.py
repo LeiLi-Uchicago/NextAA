@@ -44,7 +44,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parse = subparsers.add_parser("parse-chunk")
     parse.add_argument("--virus", default="sars-cov-2")
     parse.add_argument("--aligned-fasta", required=True, type=Path)
-    parse.add_argument("--raw-fasta", type=Path)
     parse.add_argument("--ndjson", required=True, type=Path)
     parse.add_argument("--translations-dir", required=True, type=Path)
     parse.add_argument("--metadata", required=True, type=Path)
@@ -108,7 +107,6 @@ def main() -> None:
     elif args.command == "parse-chunk":
         result = parse_chunk_outputs(
             aligned_fasta_path=args.aligned_fasta,
-            raw_fasta_path=args.raw_fasta,
             ndjson_path=args.ndjson,
             translations_dir=args.translations_dir,
             metadata_path=args.metadata,

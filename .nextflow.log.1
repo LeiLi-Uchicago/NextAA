@@ -1,310 +1,293 @@
-May-09 20:51:01.482 [main] DEBUG nextflow.cli.Launcher - $> nextflow run main.nf --virus rsv-b --fasta RSV_data/RSVB.fasta --metadata RSV_data/RSVB.tsv --chunk_size 1000 --group_by clade --insertion_support_cutoff 10 --outdir nf_RSVB
-May-09 20:51:01.550 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 24.04.4
-May-09 20:51:01.709 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/tmp/.nxf-home/plugins; core-plugins: nf-amazon@2.5.3,nf-azure@1.6.1,nf-cloudcache@0.4.1,nf-codecommit@0.2.1,nf-console@1.1.3,nf-ga4gh@1.3.0,nf-google@1.13.2-patch1,nf-tower@1.9.1,nf-wave@1.4.2-patch1
-May-09 20:51:01.717 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
-May-09 20:51:01.718 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
-May-09 20:51:01.720 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
-May-09 20:51:01.733 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
-May-09 20:51:01.748 [main] DEBUG nextflow.config.ConfigBuilder - Found config local: /Users/leili/Documents/GitHub/NextAA/nextflow.config
-May-09 20:51:01.750 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /Users/leili/Documents/GitHub/NextAA/nextflow.config
-May-09 20:51:01.777 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /tmp/.nxf-home/secrets/store.json
-May-09 20:51:01.779 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@7ce9e05a] - activable => nextflow.secret.LocalSecretsProvider@7ce9e05a
-May-09 20:51:01.788 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `standard`
-May-09 20:51:02.154 [main] DEBUG nextflow.cli.CmdRun - Applied DSL=2 from script declaration
-May-09 20:51:02.165 [main] DEBUG nextflow.cli.CmdRun - Launching `main.nf` [pedantic_poitras] DSL2 - revision: a5a845f131
-May-09 20:51:02.165 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
-May-09 20:51:02.166 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[]
-May-09 20:51:02.207 [main] DEBUG nextflow.Session - Session UUID: a0017d68-3378-470c-ab09-4a3436b52298
-May-09 20:51:02.207 [main] DEBUG nextflow.Session - Run name: pedantic_poitras
-May-09 20:51:02.208 [main] DEBUG nextflow.Session - Executor pool size: 10
-May-09 20:51:02.213 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
-May-09 20:51:02.216 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
-May-09 20:51:02.240 [main] DEBUG nextflow.cli.CmdRun - 
+May-10 10:20:41.419 [main] DEBUG nextflow.cli.Launcher - $> nextflow run main.nf --virus rsv-b --fasta RSV_data/RSVB.fasta --metadata RSV_data/RSVB.tsv --chunk_size 1000 --group_by clade --insertion_support_cutoff 10 --outdir nf_RSVB
+May-10 10:20:41.492 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 24.04.4
+May-10 10:20:41.509 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/tmp/.nxf-home/plugins; core-plugins: nf-amazon@2.5.3,nf-azure@1.6.1,nf-cloudcache@0.4.1,nf-codecommit@0.2.1,nf-console@1.1.3,nf-ga4gh@1.3.0,nf-google@1.13.2-patch1,nf-tower@1.9.1,nf-wave@1.4.2-patch1
+May-10 10:20:41.517 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+May-10 10:20:41.519 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+May-10 10:20:41.521 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+May-10 10:20:41.530 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+May-10 10:20:41.551 [main] DEBUG nextflow.config.ConfigBuilder - Found config local: /Users/leili/Documents/GitHub/NextAA/nextflow.config
+May-10 10:20:41.553 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /Users/leili/Documents/GitHub/NextAA/nextflow.config
+May-10 10:20:41.573 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /tmp/.nxf-home/secrets/store.json
+May-10 10:20:41.575 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@a20b94b] - activable => nextflow.secret.LocalSecretsProvider@a20b94b
+May-10 10:20:41.593 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `standard`
+May-10 10:20:41.963 [main] DEBUG nextflow.cli.CmdRun - Applied DSL=2 from script declaration
+May-10 10:20:41.975 [main] DEBUG nextflow.cli.CmdRun - Launching `main.nf` [chaotic_cajal] DSL2 - revision: f737e22923
+May-10 10:20:41.976 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+May-10 10:20:41.976 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[]
+May-10 10:20:42.021 [main] DEBUG nextflow.Session - Session UUID: ce46ecc8-7b82-4cbd-90a0-579de58c1dd6
+May-10 10:20:42.021 [main] DEBUG nextflow.Session - Run name: chaotic_cajal
+May-10 10:20:42.022 [main] DEBUG nextflow.Session - Executor pool size: 10
+May-10 10:20:42.029 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+May-10 10:20:42.033 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
+May-10 10:20:42.052 [main] DEBUG nextflow.cli.CmdRun - 
   Version: 24.04.4 build 5917
   Created: 01-08-2024 07:05 UTC (02:05 CDT)
   System: Mac OS X 15.6.1
   Runtime: Groovy 4.0.21 on OpenJDK 64-Bit Server VM 17.0.10+7
   Encoding: UTF-8 (UTF-8)
-  Process: 92905@leis-MacBook-Pro.local [127.0.0.1]
-  CPUs: 10 - Mem: 32 GB (2.4 GB) - Swap: 0 (0)
-May-09 20:51:02.260 [main] DEBUG nextflow.Session - Work-dir: /Users/leili/Documents/GitHub/NextAA/work [Mac OS X]
-May-09 20:51:02.261 [main] DEBUG nextflow.Session - Script base path does not exist or is not a directory: /Users/leili/Documents/GitHub/NextAA/bin
-May-09 20:51:02.284 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
-May-09 20:51:02.301 [main] DEBUG nextflow.Session - Observer factory: DefaultObserverFactory
-May-09 20:51:02.355 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
-May-09 20:51:02.366 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 11; maxThreads: 1000
-May-09 20:51:02.412 [main] DEBUG nextflow.Session - Session start
-May-09 20:51:02.783 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
-May-09 20:51:02.862 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:DOWNLOAD_DATASET` matches process DOWNLOAD_DATASET
-May-09 20:51:02.869 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
-May-09 20:51:02.870 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
-May-09 20:51:02.874 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
-May-09 20:51:02.877 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=10; memory=32 GB; capacity=10; pollInterval=100ms; dumpInterval=5m
-May-09 20:51:02.879 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
-May-09 20:51:02.924 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:PREPARE_INPUTS` matches process PREPARE_INPUTS
-May-09 20:51:02.926 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
-May-09 20:51:02.926 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
-May-09 20:51:02.971 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:RUN_NEXTCLADE` matches process RUN_NEXTCLADE
-May-09 20:51:02.975 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
-May-09 20:51:02.975 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
-May-09 20:51:02.988 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:PARSE_CHUNK` matches process PARSE_CHUNK
-May-09 20:51:02.992 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
-May-09 20:51:02.992 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
-May-09 20:51:03.018 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:AGGREGATE_USAGE` matches process AGGREGATE_USAGE
-May-09 20:51:03.021 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
-May-09 20:51:03.021 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
-May-09 20:51:03.025 [main] DEBUG nextflow.Session - Workflow process names [dsl2]: PREPARE_INPUTS, DOWNLOAD_DATASET, PARSE_CHUNK, AGGREGATE_USAGE, RUN_NEXTCLADE
-May-09 20:51:03.028 [main] DEBUG nextflow.Session - Igniting dataflow network (8)
-May-09 20:51:03.034 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > DOWNLOAD_DATASET
-May-09 20:51:03.035 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > PREPARE_INPUTS
-May-09 20:51:03.036 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RUN_NEXTCLADE
-May-09 20:51:03.037 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > PARSE_CHUNK
-May-09 20:51:03.037 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > AGGREGATE_USAGE
-May-09 20:51:03.040 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
-  Script_0acd9a4f5d925dc3: /Users/leili/Documents/GitHub/NextAA/main.nf
-May-09 20:51:03.040 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
-May-09 20:51:03.040 [main] DEBUG nextflow.Session - Session await
-May-09 20:51:03.180 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:03.181 [Task submitter] INFO  nextflow.Session - [d4/5d4eb7] Submitted process > DOWNLOAD_DATASET (latest_dataset)
-May-09 20:51:03.224 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:03.225 [Task submitter] INFO  nextflow.Session - [76/f16d60] Submitted process > PREPARE_INPUTS (prepare)
-May-09 20:51:04.093 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: DOWNLOAD_DATASET (latest_dataset); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d4/5d4eb7a5dedf16774de479d27d587b]
-May-09 20:51:04.093 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
-May-09 20:51:04.109 [TaskFinalizer-1] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
-May-09 20:51:05.397 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 2; name: PREPARE_INPUTS (prepare); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/76/f16d607a81afb310fc14c086d4d259]
-May-09 20:51:05.448 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:05.453 [Task submitter] INFO  nextflow.Session - [eb/b11194] Submitted process > RUN_NEXTCLADE (chunk_000009)
-May-09 20:51:05.457 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:05.464 [Task submitter] INFO  nextflow.Session - [f1/46f3d9] Submitted process > RUN_NEXTCLADE (chunk_000001)
-May-09 20:51:07.797 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 3; name: RUN_NEXTCLADE (chunk_000001); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/f1/46f3d9ae04b98e4b61c7a73fd55ea6]
-May-09 20:51:07.801 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:07.802 [Task submitter] INFO  nextflow.Session - [1b/0fec10] Submitted process > RUN_NEXTCLADE (chunk_000007)
-May-09 20:51:08.816 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:08.817 [Task submitter] INFO  nextflow.Session - [08/c0a147] Submitted process > PARSE_CHUNK (chunk_000001)
-May-09 20:51:08.911 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 11; name: RUN_NEXTCLADE (chunk_000009); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/eb/b1119474fec11ea0c0b23dccd4aa7a]
-May-09 20:51:08.915 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:08.920 [Task submitter] INFO  nextflow.Session - [ae/7e73ed] Submitted process > RUN_NEXTCLADE (chunk_000010)
-May-09 20:51:10.176 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 9; name: RUN_NEXTCLADE (chunk_000007); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/1b/0fec1053f35ab3d807372d09c6cc4c]
-May-09 20:51:10.185 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:10.187 [Task submitter] INFO  nextflow.Session - [74/017aeb] Submitted process > RUN_NEXTCLADE (chunk_000002)
-May-09 20:51:10.972 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 12; name: RUN_NEXTCLADE (chunk_000010); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/ae/7e73ed30e7e08d710bec25612ec2c5]
-May-09 20:51:10.976 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:10.979 [Task submitter] INFO  nextflow.Session - [9b/f9d678] Submitted process > RUN_NEXTCLADE (chunk_000005)
-May-09 20:51:12.273 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 4; name: RUN_NEXTCLADE (chunk_000002); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/74/017aeb91198cf1569ddfcf775a578f]
-May-09 20:51:12.277 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:12.281 [Task submitter] INFO  nextflow.Session - [12/189c47] Submitted process > RUN_NEXTCLADE (chunk_000006)
-May-09 20:51:14.239 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 7; name: RUN_NEXTCLADE (chunk_000005); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/9b/f9d678efe21ed1e6545920ea8a5bce]
-May-09 20:51:14.241 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:14.241 [Task submitter] INFO  nextflow.Session - [63/b67aaf] Submitted process > RUN_NEXTCLADE (chunk_000004)
-May-09 20:51:14.335 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 8; name: RUN_NEXTCLADE (chunk_000006); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/12/189c479ba92a7a7c4d298d92605517]
-May-09 20:51:14.337 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:14.337 [Task submitter] INFO  nextflow.Session - [e0/e89d6c] Submitted process > RUN_NEXTCLADE (chunk_000015)
-May-09 20:51:16.358 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 17; name: RUN_NEXTCLADE (chunk_000015); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e0/e89d6c7a15430027640bc81574d197]
-May-09 20:51:16.363 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:16.363 [Task submitter] INFO  nextflow.Session - [f7/3356df] Submitted process > RUN_NEXTCLADE (chunk_000016)
-May-09 20:51:16.547 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 6; name: RUN_NEXTCLADE (chunk_000004); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/63/b67aafacefebfd767333bf6f17681b]
-May-09 20:51:16.549 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:16.549 [Task submitter] INFO  nextflow.Session - [b0/c50e58] Submitted process > RUN_NEXTCLADE (chunk_000008)
-May-09 20:51:17.734 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 32; name: PARSE_CHUNK (chunk_000001); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/08/c0a1473fcb9aab350521a0c08cd0b3]
-May-09 20:51:17.737 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:17.737 [Task submitter] INFO  nextflow.Session - [61/a52c79] Submitted process > PARSE_CHUNK (chunk_000009)
-May-09 20:51:19.590 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 10; name: RUN_NEXTCLADE (chunk_000008); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b0/c50e584236105d82c926954f5bfc2e]
-May-09 20:51:19.592 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:19.592 [Task submitter] INFO  nextflow.Session - [59/51f30e] Submitted process > RUN_NEXTCLADE (chunk_000003)
-May-09 20:51:19.609 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 18; name: RUN_NEXTCLADE (chunk_000016); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/f7/3356df38ccb58be503b6037430eba1]
-May-09 20:51:19.611 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:19.612 [Task submitter] INFO  nextflow.Session - [cf/60570c] Submitted process > RUN_NEXTCLADE (chunk_000012)
-May-09 20:51:22.515 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 5; name: RUN_NEXTCLADE (chunk_000003); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/59/51f30e91d75cf445a276d9f1b29b4e]
-May-09 20:51:22.517 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:22.517 [Task submitter] INFO  nextflow.Session - [25/2b6ab1] Submitted process > RUN_NEXTCLADE (chunk_000011)
-May-09 20:51:22.523 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 14; name: RUN_NEXTCLADE (chunk_000012); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/60570c720ccee00d732d5ddd166550]
-May-09 20:51:22.525 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:22.526 [Task submitter] INFO  nextflow.Session - [9b/11ce05] Submitted process > RUN_NEXTCLADE (chunk_000014)
-May-09 20:51:24.651 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 16; name: RUN_NEXTCLADE (chunk_000014); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/9b/11ce05e48798a27fce04684b8fa6ec]
-May-09 20:51:24.653 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:24.653 [Task submitter] INFO  nextflow.Session - [fa/f21a98] Submitted process > RUN_NEXTCLADE (chunk_000020)
-May-09 20:51:25.218 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 13; name: RUN_NEXTCLADE (chunk_000011); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/25/2b6ab1a68882ba3e0230b59ed45e69]
-May-09 20:51:25.221 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:25.221 [Task submitter] INFO  nextflow.Session - [d4/d27e2e] Submitted process > RUN_NEXTCLADE (chunk_000013)
-May-09 20:51:27.523 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 15; name: RUN_NEXTCLADE (chunk_000013); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d4/d27e2ee7c4a62f24884e53232fe877]
-May-09 20:51:27.531 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:27.531 [Task submitter] INFO  nextflow.Session - [ad/50e814] Submitted process > RUN_NEXTCLADE (chunk_000021)
-May-09 20:51:28.946 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 22; name: RUN_NEXTCLADE (chunk_000020); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fa/f21a98207d51c055625db81bd0b70b]
-May-09 20:51:28.948 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:28.948 [Task submitter] INFO  nextflow.Session - [e2/037b07] Submitted process > RUN_NEXTCLADE (chunk_000024)
-May-09 20:51:32.303 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 23; name: RUN_NEXTCLADE (chunk_000021); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/ad/50e814e6faa623334ccc9f08781cb0]
-May-09 20:51:32.307 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:32.307 [Task submitter] INFO  nextflow.Session - [d3/80ac24] Submitted process > RUN_NEXTCLADE (chunk_000017)
-May-09 20:51:32.534 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 26; name: RUN_NEXTCLADE (chunk_000024); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e2/037b079923080f3ccde74733f70d78]
-May-09 20:51:32.536 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:32.536 [Task submitter] INFO  nextflow.Session - [84/2286be] Submitted process > RUN_NEXTCLADE (chunk_000018)
-May-09 20:51:34.889 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 19; name: RUN_NEXTCLADE (chunk_000017); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d3/80ac2457ae459cfd39d73afe1ceb5d]
-May-09 20:51:34.893 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:34.893 [Task submitter] INFO  nextflow.Session - [fb/a69f4c] Submitted process > RUN_NEXTCLADE (chunk_000019)
-May-09 20:51:36.771 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 20; name: RUN_NEXTCLADE (chunk_000018); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/84/2286be7ec6bb1086785d0536c4994a]
-May-09 20:51:36.777 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:36.777 [Task submitter] INFO  nextflow.Session - [74/40f5c7] Submitted process > RUN_NEXTCLADE (chunk_000028)
-May-09 20:51:39.510 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 21; name: RUN_NEXTCLADE (chunk_000019); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fb/a69f4c1eddcad453a7c9302daff4ef]
-May-09 20:51:39.512 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:39.512 [Task submitter] INFO  nextflow.Session - [94/268960] Submitted process > RUN_NEXTCLADE (chunk_000023)
-May-09 20:51:41.628 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 30; name: RUN_NEXTCLADE (chunk_000028); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/74/40f5c7da17fd271db51f4d86fc0fcc]
-May-09 20:51:41.630 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:41.630 [Task submitter] INFO  nextflow.Session - [96/b35736] Submitted process > RUN_NEXTCLADE (chunk_000022)
-May-09 20:51:44.703 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 25; name: RUN_NEXTCLADE (chunk_000023); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/94/2689604b0696c193c1ca6c4286d815]
-May-09 20:51:44.705 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:44.706 [Task submitter] INFO  nextflow.Session - [78/038b93] Submitted process > RUN_NEXTCLADE (chunk_000025)
-May-09 20:51:46.888 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 24; name: RUN_NEXTCLADE (chunk_000022); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/96/b35736ea7944d4cd047d3a7bf30ea3]
-May-09 20:51:46.890 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:46.890 [Task submitter] INFO  nextflow.Session - [93/5d7541] Submitted process > RUN_NEXTCLADE (chunk_000027)
-May-09 20:51:48.281 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 27; name: RUN_NEXTCLADE (chunk_000025); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/78/038b93f338b4d7f590f3eb0f136da6]
-May-09 20:51:48.284 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:48.284 [Task submitter] INFO  nextflow.Session - [f8/870375] Submitted process > RUN_NEXTCLADE (chunk_000026)
-May-09 20:51:50.825 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 29; name: RUN_NEXTCLADE (chunk_000027); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/93/5d7541873fd8465caf971f628d7f20]
-May-09 20:51:50.828 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:50.828 [Task submitter] INFO  nextflow.Session - [21/5ff9ad] Submitted process > RUN_NEXTCLADE (chunk_000029)
-May-09 20:51:52.626 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 28; name: RUN_NEXTCLADE (chunk_000026); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/f8/870375e65a26d5d2e5b7b2a0640c27]
-May-09 20:51:52.632 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:52.632 [Task submitter] INFO  nextflow.Session - [8c/084265] Submitted process > PARSE_CHUNK (chunk_000007)
-May-09 20:51:52.638 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:52.638 [Task submitter] INFO  nextflow.Session - [aa/0eed2d] Submitted process > PARSE_CHUNK (chunk_000010)
-May-09 20:51:52.750 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 31; name: RUN_NEXTCLADE (chunk_000029); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/21/5ff9ad18bafb8e8dbc7a27d687bbb2]
-May-09 20:51:52.752 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:52.752 [Task submitter] INFO  nextflow.Session - [6c/7164be] Submitted process > PARSE_CHUNK (chunk_000002)
-May-09 20:51:56.274 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 36; name: PARSE_CHUNK (chunk_000002); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/6c/7164be9ab463661e7471fed831ff28]
-May-09 20:51:56.276 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:51:56.276 [Task submitter] INFO  nextflow.Session - [8b/fde7fa] Submitted process > PARSE_CHUNK (chunk_000005)
-May-09 20:52:31.907 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 34; name: PARSE_CHUNK (chunk_000007); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8c/084265fcd2fef7d4ce2083557dd3f8]
-May-09 20:52:31.912 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:52:31.913 [Task submitter] INFO  nextflow.Session - [53/e74f7a] Submitted process > PARSE_CHUNK (chunk_000006)
-May-09 20:53:03.821 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 35; name: PARSE_CHUNK (chunk_000010); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/aa/0eed2d8f1859fe7389fec0bc6a0203]
-May-09 20:53:03.823 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:53:03.823 [Task submitter] INFO  nextflow.Session - [38/dede31] Submitted process > PARSE_CHUNK (chunk_000015)
-May-09 20:53:14.171 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 38; name: PARSE_CHUNK (chunk_000006); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/53/e74f7ac0d0b742fb0877161d442079]
-May-09 20:53:14.180 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:53:14.180 [Task submitter] INFO  nextflow.Session - [a1/5d0407] Submitted process > PARSE_CHUNK (chunk_000004)
-May-09 20:53:15.029 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 39; name: PARSE_CHUNK (chunk_000015); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/38/dede31ff31de757aa34b1265a2dd0f]
-May-09 20:53:15.034 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:53:15.035 [Task submitter] INFO  nextflow.Session - [fa/065346] Submitted process > PARSE_CHUNK (chunk_000008)
-May-09 20:53:53.644 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 33; name: PARSE_CHUNK (chunk_000009); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/61/a52c79c4b5e131cf96dc105236cb4a]
-May-09 20:53:53.649 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:53:53.649 [Task submitter] INFO  nextflow.Session - [d1/5a937d] Submitted process > PARSE_CHUNK (chunk_000016)
-May-09 20:54:02.389 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 41; name: PARSE_CHUNK (chunk_000008); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fa/06534625fcc1cbaa8c988299ab35d3]
-May-09 20:54:02.392 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:54:02.392 [Task submitter] INFO  nextflow.Session - [b8/3f65d9] Submitted process > PARSE_CHUNK (chunk_000003)
-May-09 20:54:50.911 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 40; name: PARSE_CHUNK (chunk_000004); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/a1/5d040746c420c7d21dbb2bfe95d754]
-May-09 20:54:50.915 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:54:50.915 [Task submitter] INFO  nextflow.Session - [05/6194ec] Submitted process > PARSE_CHUNK (chunk_000012)
-May-09 20:55:04.172 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 43; name: PARSE_CHUNK (chunk_000003); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b8/3f65d98b700abbf6683a3b53d94ab6]
-May-09 20:55:04.179 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:55:04.179 [Task submitter] INFO  nextflow.Session - [73/e3e90d] Submitted process > PARSE_CHUNK (chunk_000014)
-May-09 20:55:08.412 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 45; name: PARSE_CHUNK (chunk_000014); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/73/e3e90d60cc187c45df151344a7dcf6]
-May-09 20:55:08.418 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:55:08.419 [Task submitter] INFO  nextflow.Session - [41/a0c318] Submitted process > PARSE_CHUNK (chunk_000011)
-May-09 20:55:16.485 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 37; name: PARSE_CHUNK (chunk_000005); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8b/fde7fa5765fafabde01825247d29b8]
-May-09 20:55:16.490 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:55:16.490 [Task submitter] INFO  nextflow.Session - [ec/fbff5c] Submitted process > PARSE_CHUNK (chunk_000013)
-May-09 20:55:36.871 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 44; name: PARSE_CHUNK (chunk_000012); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/05/6194ec0dfb6d76dcb72d50e97f6d2c]
-May-09 20:55:36.874 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:55:36.874 [Task submitter] INFO  nextflow.Session - [bb/59d63e] Submitted process > PARSE_CHUNK (chunk_000020)
-May-09 20:56:03.072 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
-~> TaskHandler[id: 42; name: PARSE_CHUNK (chunk_000016); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d1/5a937d61797467935538f838cac1e6]
-~> TaskHandler[id: 46; name: PARSE_CHUNK (chunk_000011); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/41/a0c31845760a70a038659bba10bdfa]
-~> TaskHandler[id: 47; name: PARSE_CHUNK (chunk_000013); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/ec/fbff5c53ff7e4df3d8f5aebe0049a6]
-~> TaskHandler[id: 48; name: PARSE_CHUNK (chunk_000020); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bb/59d63e46fad9f14faa82917235bbac]
-May-09 20:56:06.004 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 12 -- tasks to be submitted are shown below
-~> TaskHandler[id: 49; name: PARSE_CHUNK (chunk_000021); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e6/118cfb8fa8f18877dea56f3695b94d]
-~> TaskHandler[id: 50; name: PARSE_CHUNK (chunk_000024); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/2d/9b861aecbb5a6964cf4ecbd9f5beca]
-~> TaskHandler[id: 51; name: PARSE_CHUNK (chunk_000017); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/0a/8c1c29011c81960c46ff923868a2d2]
-~> TaskHandler[id: 52; name: PARSE_CHUNK (chunk_000018); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bc/61b8da62d590577e8ec1d59ea3564e]
-~> TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000019); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/67/37d07124bf8a3841a86cc53bbb1f2d]
-~> TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000028); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/6cf5e967c9c39f54b19d6bbe8c123c]
-~> TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000023); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/82/4afb865ebea73db5f937b9364f3471]
-~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/00c9d3080ce5488344f18383f5a248]
-~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000027); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/71/0bcb907cc1a573b3a29c71d2bcca63]
-.. remaining tasks omitted.
-May-09 20:56:12.264 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 47; name: PARSE_CHUNK (chunk_000013); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/ec/fbff5c53ff7e4df3d8f5aebe0049a6]
-May-09 20:56:12.267 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:56:12.267 [Task submitter] INFO  nextflow.Session - [e6/118cfb] Submitted process > PARSE_CHUNK (chunk_000021)
-May-09 20:56:14.271 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 42; name: PARSE_CHUNK (chunk_000016); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d1/5a937d61797467935538f838cac1e6]
-May-09 20:56:14.276 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:56:14.276 [Task submitter] INFO  nextflow.Session - [2d/9b861a] Submitted process > PARSE_CHUNK (chunk_000024)
-May-09 20:57:48.742 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 46; name: PARSE_CHUNK (chunk_000011); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/41/a0c31845760a70a038659bba10bdfa]
-May-09 20:57:48.745 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:57:48.747 [Task submitter] INFO  nextflow.Session - [0a/8c1c29] Submitted process > PARSE_CHUNK (chunk_000017)
-May-09 20:58:03.405 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 50; name: PARSE_CHUNK (chunk_000024); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/2d/9b861aecbb5a6964cf4ecbd9f5beca]
-May-09 20:58:03.408 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:58:03.408 [Task submitter] INFO  nextflow.Session - [bc/61b8da] Submitted process > PARSE_CHUNK (chunk_000018)
-May-09 20:58:43.822 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 51; name: PARSE_CHUNK (chunk_000017); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/0a/8c1c29011c81960c46ff923868a2d2]
-May-09 20:58:43.825 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 20:58:43.825 [Task submitter] INFO  nextflow.Session - [67/37d071] Submitted process > PARSE_CHUNK (chunk_000019)
-May-09 21:01:03.138 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
-~> TaskHandler[id: 48; name: PARSE_CHUNK (chunk_000020); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bb/59d63e46fad9f14faa82917235bbac]
-~> TaskHandler[id: 49; name: PARSE_CHUNK (chunk_000021); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e6/118cfb8fa8f18877dea56f3695b94d]
-~> TaskHandler[id: 52; name: PARSE_CHUNK (chunk_000018); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bc/61b8da62d590577e8ec1d59ea3564e]
-~> TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000019); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/67/37d07124bf8a3841a86cc53bbb1f2d]
-May-09 21:01:06.954 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 7 -- tasks to be submitted are shown below
-~> TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000028); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/6cf5e967c9c39f54b19d6bbe8c123c]
-~> TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000023); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/82/4afb865ebea73db5f937b9364f3471]
-~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/00c9d3080ce5488344f18383f5a248]
-~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000027); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/71/0bcb907cc1a573b3a29c71d2bcca63]
-~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000026); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/dbbe25e50c8c7e6223d9af92276111]
-~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000029); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/4aecbb30969d689497dabc2ea7b661]
-May-09 21:01:51.864 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 52; name: PARSE_CHUNK (chunk_000018); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bc/61b8da62d590577e8ec1d59ea3564e]
-May-09 21:01:51.870 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:01:51.870 [Task submitter] INFO  nextflow.Session - [cf/6cf5e9] Submitted process > PARSE_CHUNK (chunk_000028)
-May-09 21:03:47.499 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 49; name: PARSE_CHUNK (chunk_000021); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e6/118cfb8fa8f18877dea56f3695b94d]
-May-09 21:03:47.505 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:03:47.506 [Task submitter] INFO  nextflow.Session - [82/4afb86] Submitted process > PARSE_CHUNK (chunk_000023)
-May-09 21:05:43.245 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 48; name: PARSE_CHUNK (chunk_000020); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bb/59d63e46fad9f14faa82917235bbac]
-May-09 21:05:43.251 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:05:43.251 [Task submitter] INFO  nextflow.Session - [15/3fb770] Submitted process > PARSE_CHUNK (chunk_000022)
-May-09 21:06:03.184 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
-~> TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000019); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/67/37d07124bf8a3841a86cc53bbb1f2d]
-~> TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000028); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/6cf5e967c9c39f54b19d6bbe8c123c]
-~> TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000023); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/82/4afb865ebea73db5f937b9364f3471]
-~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-May-09 21:06:07.464 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 4 -- tasks to be submitted are shown below
-~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/00c9d3080ce5488344f18383f5a248]
-~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000027); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/71/0bcb907cc1a573b3a29c71d2bcca63]
-~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000026); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/dbbe25e50c8c7e6223d9af92276111]
-~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000029); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/4aecbb30969d689497dabc2ea7b661]
-May-09 21:06:58.967 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000019); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/67/37d07124bf8a3841a86cc53bbb1f2d]
-May-09 21:06:58.969 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:06:58.969 [Task submitter] INFO  nextflow.Session - [57/00c9d3] Submitted process > PARSE_CHUNK (chunk_000025)
-May-09 21:09:34.858 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000028); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/6cf5e967c9c39f54b19d6bbe8c123c]
-May-09 21:09:34.860 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:09:34.860 [Task submitter] INFO  nextflow.Session - [71/0bcb90] Submitted process > PARSE_CHUNK (chunk_000027)
-May-09 21:10:52.288 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000023); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/82/4afb865ebea73db5f937b9364f3471]
-May-09 21:10:52.290 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:10:52.290 [Task submitter] INFO  nextflow.Session - [cf/dbbe25] Submitted process > PARSE_CHUNK (chunk_000026)
-May-09 21:11:03.207 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
-~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/00c9d3080ce5488344f18383f5a248]
-~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000027); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/71/0bcb907cc1a573b3a29c71d2bcca63]
-~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000026); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/dbbe25e50c8c7e6223d9af92276111]
-May-09 21:11:08.423 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 1 -- tasks to be submitted are shown below
-~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000029); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/4aecbb30969d689497dabc2ea7b661]
-May-09 21:12:52.698 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/00c9d3080ce5488344f18383f5a248]
-May-09 21:12:52.701 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:12:52.701 [Task submitter] INFO  nextflow.Session - [40/4aecbb] Submitted process > PARSE_CHUNK (chunk_000029)
-May-09 21:13:42.658 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000026); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/cf/dbbe25e50c8c7e6223d9af92276111]
-May-09 21:14:02.877 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000027); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/71/0bcb907cc1a573b3a29c71d2bcca63]
-May-09 21:16:03.294 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
-~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000029); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/4aecbb30969d689497dabc2ea7b661]
-May-09 21:17:55.687 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000029); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/4aecbb30969d689497dabc2ea7b661]
-May-09 21:19:07.750 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000022); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/15/3fb77071e1b1f0524651933ffdfad2]
-May-09 21:19:07.829 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
-May-09 21:19:07.829 [Task submitter] INFO  nextflow.Session - [bf/258aa2] Submitted process > AGGREGATE_USAGE (aggregate)
-May-09 21:19:43.219 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 61; name: AGGREGATE_USAGE (aggregate); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bf/258aa2bfdf94f2f0cbfe439ebab2c9]
-May-09 21:19:43.231 [main] DEBUG nextflow.Session - Session await > all processes finished
-May-09 21:19:43.329 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
-May-09 21:19:43.330 [main] DEBUG nextflow.Session - Session await > all barriers passed
-May-09 21:19:43.332 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'TaskFinalizer' shutdown completed (hard=false)
-May-09 21:19:43.332 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'PublishDir' shutdown completed (hard=false)
-May-09 21:19:43.337 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=61; failedCount=0; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=3h 23m 19s; failedDuration=0ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=4; peakCpus=10; peakMemory=32 GB; ]
-May-09 21:19:43.435 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
-May-09 21:19:43.447 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'FileTransfer' shutdown completed (hard=false)
-May-09 21:19:43.447 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye
+  Process: 69410@leis-MacBook-Pro.local [127.0.0.1]
+  CPUs: 10 - Mem: 32 GB (7.3 GB) - Swap: 0 (0)
+May-10 10:20:42.066 [main] DEBUG nextflow.Session - Work-dir: /Users/leili/Documents/GitHub/NextAA/work [Mac OS X]
+May-10 10:20:42.066 [main] DEBUG nextflow.Session - Script base path does not exist or is not a directory: /Users/leili/Documents/GitHub/NextAA/bin
+May-10 10:20:42.093 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
+May-10 10:20:42.110 [main] DEBUG nextflow.Session - Observer factory: DefaultObserverFactory
+May-10 10:20:42.177 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+May-10 10:20:42.234 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 11; maxThreads: 1000
+May-10 10:20:42.285 [main] DEBUG nextflow.Session - Session start
+May-10 10:20:42.622 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+May-10 10:20:42.706 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:DOWNLOAD_DATASET` matches process DOWNLOAD_DATASET
+May-10 10:20:42.711 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+May-10 10:20:42.712 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+May-10 10:20:42.716 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+May-10 10:20:42.719 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=10; memory=32 GB; capacity=10; pollInterval=100ms; dumpInterval=5m
+May-10 10:20:42.722 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+May-10 10:20:42.770 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:PREPARE_INPUTS` matches process PREPARE_INPUTS
+May-10 10:20:42.772 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+May-10 10:20:42.772 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+May-10 10:20:42.806 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:RUN_NEXTCLADE` matches process RUN_NEXTCLADE
+May-10 10:20:42.809 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+May-10 10:20:42.809 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+May-10 10:20:42.816 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:PARSE_CHUNK` matches process PARSE_CHUNK
+May-10 10:20:42.817 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+May-10 10:20:42.817 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+May-10 10:20:42.827 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:AGGREGATE_USAGE` matches process AGGREGATE_USAGE
+May-10 10:20:42.828 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: local
+May-10 10:20:42.828 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+May-10 10:20:42.831 [main] DEBUG nextflow.Session - Workflow process names [dsl2]: PREPARE_INPUTS, DOWNLOAD_DATASET, PARSE_CHUNK, AGGREGATE_USAGE, RUN_NEXTCLADE
+May-10 10:20:42.831 [main] DEBUG nextflow.Session - Igniting dataflow network (8)
+May-10 10:20:42.835 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > DOWNLOAD_DATASET
+May-10 10:20:42.835 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > PREPARE_INPUTS
+May-10 10:20:42.835 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RUN_NEXTCLADE
+May-10 10:20:42.836 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > PARSE_CHUNK
+May-10 10:20:42.836 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > AGGREGATE_USAGE
+May-10 10:20:42.836 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  Script_865e41b8ca5bf0d7: /Users/leili/Documents/GitHub/NextAA/main.nf
+May-10 10:20:42.836 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+May-10 10:20:42.836 [main] DEBUG nextflow.Session - Session await
+May-10 10:20:43.094 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:43.095 [Task submitter] INFO  nextflow.Session - [90/7f114a] Submitted process > DOWNLOAD_DATASET (latest_dataset)
+May-10 10:20:43.142 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:43.142 [Task submitter] INFO  nextflow.Session - [b7/b5173e] Submitted process > PREPARE_INPUTS (prepare)
+May-10 10:20:44.239 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: DOWNLOAD_DATASET (latest_dataset); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/90/7f114aa3af410e189c205bce0e2b1b]
+May-10 10:20:44.240 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
+May-10 10:20:44.256 [TaskFinalizer-1] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=30; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
+May-10 10:20:45.244 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 2; name: PREPARE_INPUTS (prepare); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b7/b5173ebbacb342ec67d0cfe82385e7]
+May-10 10:20:45.285 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:45.286 [Task submitter] INFO  nextflow.Session - [fb/959551] Submitted process > RUN_NEXTCLADE (chunk_000003)
+May-10 10:20:45.298 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:45.299 [Task submitter] INFO  nextflow.Session - [c0/a38492] Submitted process > RUN_NEXTCLADE (chunk_000006)
+May-10 10:20:47.315 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 8; name: RUN_NEXTCLADE (chunk_000006); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/c0/a38492d0d495e5e14f3f4edd654dd1]
+May-10 10:20:47.320 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:47.320 [Task submitter] INFO  nextflow.Session - [01/6f05bf] Submitted process > RUN_NEXTCLADE (chunk_000007)
+May-10 10:20:47.512 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 5; name: RUN_NEXTCLADE (chunk_000003); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fb/959551f752234f102b106883cca351]
+May-10 10:20:47.515 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:47.516 [Task submitter] INFO  nextflow.Session - [f1/6ef992] Submitted process > RUN_NEXTCLADE (chunk_000004)
+May-10 10:20:47.519 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:47.519 [Task submitter] INFO  nextflow.Session - [ec/f32ccd] Submitted process > PARSE_CHUNK (chunk_000006)
+May-10 10:20:49.439 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 9; name: RUN_NEXTCLADE (chunk_000007); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/01/6f05bfa333209c0e450b0295f76e60]
+May-10 10:20:49.442 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:49.444 [Task submitter] INFO  nextflow.Session - [e2/4d0016] Submitted process > RUN_NEXTCLADE (chunk_000005)
+May-10 10:20:49.581 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 6; name: RUN_NEXTCLADE (chunk_000004); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/f1/6ef9927fb48b849a0f58c46b4e2ebb]
+May-10 10:20:49.583 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:49.584 [Task submitter] INFO  nextflow.Session - [4a/58bf02] Submitted process > RUN_NEXTCLADE (chunk_000009)
+May-10 10:20:52.069 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 7; name: RUN_NEXTCLADE (chunk_000005); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e2/4d0016f050cc9c044bd9d7ade6650c]
+May-10 10:20:52.071 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:52.071 [Task submitter] INFO  nextflow.Session - [29/955f37] Submitted process > RUN_NEXTCLADE (chunk_000010)
+May-10 10:20:52.358 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 11; name: RUN_NEXTCLADE (chunk_000009); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/4a/58bf024ec75bda54ff72ad822f031e]
+May-10 10:20:52.361 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:52.361 [Task submitter] INFO  nextflow.Session - [00/850d7d] Submitted process > RUN_NEXTCLADE (chunk_000012)
+May-10 10:20:54.032 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 12; name: RUN_NEXTCLADE (chunk_000010); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/29/955f3701cfe2ffdb1da9f4be256478]
+May-10 10:20:54.036 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:54.036 [Task submitter] INFO  nextflow.Session - [85/e1eee6] Submitted process > RUN_NEXTCLADE (chunk_000008)
+May-10 10:20:54.922 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 14; name: RUN_NEXTCLADE (chunk_000012); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/00/850d7dab642ec858ab9a557dd995ea]
+May-10 10:20:54.924 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:54.925 [Task submitter] INFO  nextflow.Session - [bb/9dc5d1] Submitted process > RUN_NEXTCLADE (chunk_000001)
+May-10 10:20:56.753 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 10; name: RUN_NEXTCLADE (chunk_000008); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/85/e1eee63ec40341750c04b1cd4ac629]
+May-10 10:20:56.756 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:56.758 [Task submitter] INFO  nextflow.Session - [8d/cff07d] Submitted process > RUN_NEXTCLADE (chunk_000014)
+May-10 10:20:56.975 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 3; name: RUN_NEXTCLADE (chunk_000001); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/bb/9dc5d138dd526c9f7156b839d71320]
+May-10 10:20:56.978 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:56.978 [Task submitter] INFO  nextflow.Session - [e2/1535f4] Submitted process > RUN_NEXTCLADE (chunk_000002)
+May-10 10:20:58.850 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 16; name: RUN_NEXTCLADE (chunk_000014); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8d/cff07d4ab0b19602c756d7bbf884c9]
+May-10 10:20:58.854 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:58.854 [Task submitter] INFO  nextflow.Session - [07/6dbb91] Submitted process > RUN_NEXTCLADE (chunk_000011)
+May-10 10:20:59.123 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 4; name: RUN_NEXTCLADE (chunk_000002); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e2/1535f482e60ebbcd7fc73c2129a9ec]
+May-10 10:20:59.125 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:20:59.126 [Task submitter] INFO  nextflow.Session - [57/cd3143] Submitted process > RUN_NEXTCLADE (chunk_000013)
+May-10 10:21:01.820 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 15; name: RUN_NEXTCLADE (chunk_000013); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/cd31439c327f2a553b0f4f771393c8]
+May-10 10:21:01.823 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:01.823 [Task submitter] INFO  nextflow.Session - [72/a7bdb1] Submitted process > RUN_NEXTCLADE (chunk_000016)
+May-10 10:21:01.853 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 13; name: RUN_NEXTCLADE (chunk_000011); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/07/6dbb91201198a2e4d79f4735f9a524]
+May-10 10:21:01.855 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:01.855 [Task submitter] INFO  nextflow.Session - [01/67829b] Submitted process > RUN_NEXTCLADE (chunk_000015)
+May-10 10:21:03.752 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 17; name: RUN_NEXTCLADE (chunk_000015); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/01/67829bf268eae1a71fc934ef6d932e]
+May-10 10:21:03.757 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:03.757 [Task submitter] INFO  nextflow.Session - [37/fdae9f] Submitted process > RUN_NEXTCLADE (chunk_000018)
+May-10 10:21:04.305 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 18; name: RUN_NEXTCLADE (chunk_000016); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/72/a7bdb1afd0e110db60b8177f843cbe]
+May-10 10:21:04.308 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:04.308 [Task submitter] INFO  nextflow.Session - [65/467eff] Submitted process > RUN_NEXTCLADE (chunk_000017)
+May-10 10:21:06.537 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 19; name: RUN_NEXTCLADE (chunk_000017); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/65/467efff78d40eed52e7b0fe0c114b3]
+May-10 10:21:06.539 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:06.539 [Task submitter] INFO  nextflow.Session - [f2/2902ec] Submitted process > RUN_NEXTCLADE (chunk_000019)
+May-10 10:21:07.849 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 20; name: RUN_NEXTCLADE (chunk_000018); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/37/fdae9f0c20c84c5ea5d070825ad5b1]
+May-10 10:21:07.853 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:07.853 [Task submitter] INFO  nextflow.Session - [d7/baab14] Submitted process > RUN_NEXTCLADE (chunk_000021)
+May-10 10:21:14.046 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 21; name: RUN_NEXTCLADE (chunk_000019); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/f2/2902ec8e7f23dd52baf1c8ac588989]
+May-10 10:21:14.049 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:14.049 [Task submitter] INFO  nextflow.Session - [a4/044f1f] Submitted process > RUN_NEXTCLADE (chunk_000024)
+May-10 10:21:16.069 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 23; name: RUN_NEXTCLADE (chunk_000021); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d7/baab14921aef85b076d6476780eab0]
+May-10 10:21:16.071 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:16.072 [Task submitter] INFO  nextflow.Session - [1b/810539] Submitted process > RUN_NEXTCLADE (chunk_000023)
+May-10 10:21:20.337 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 26; name: RUN_NEXTCLADE (chunk_000024); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/a4/044f1f37755a8ae0ad8df72f514143]
+May-10 10:21:20.339 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:20.339 [Task submitter] INFO  nextflow.Session - [10/6f343b] Submitted process > RUN_NEXTCLADE (chunk_000022)
+May-10 10:21:24.682 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 25; name: RUN_NEXTCLADE (chunk_000023); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/1b/81053996a18d405678312c8a52a6fc]
+May-10 10:21:24.690 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:24.690 [Task submitter] INFO  nextflow.Session - [8e/d101a8] Submitted process > RUN_NEXTCLADE (chunk_000020)
+May-10 10:21:29.079 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 24; name: RUN_NEXTCLADE (chunk_000022); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/10/6f343b01b4a88048202084617288d4]
+May-10 10:21:29.084 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:29.084 [Task submitter] INFO  nextflow.Session - [57/56326f] Submitted process > RUN_NEXTCLADE (chunk_000026)
+May-10 10:21:32.309 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 22; name: RUN_NEXTCLADE (chunk_000020); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8e/d101a829416c6c04da9f361c1f2cfc]
+May-10 10:21:32.312 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:32.313 [Task submitter] INFO  nextflow.Session - [18/7170ac] Submitted process > RUN_NEXTCLADE (chunk_000025)
+May-10 10:21:36.509 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 28; name: RUN_NEXTCLADE (chunk_000026); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/57/56326fed2b64483fbebe953cec52bb]
+May-10 10:21:36.513 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:36.513 [Task submitter] INFO  nextflow.Session - [fa/0d6b04] Submitted process > RUN_NEXTCLADE (chunk_000029)
+May-10 10:21:38.170 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 27; name: RUN_NEXTCLADE (chunk_000025); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/18/7170acad0b7a3a4505a6ac38a564e9]
+May-10 10:21:38.172 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:38.172 [Task submitter] INFO  nextflow.Session - [c8/06df3a] Submitted process > RUN_NEXTCLADE (chunk_000027)
+May-10 10:21:39.526 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 31; name: RUN_NEXTCLADE (chunk_000029); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fa/0d6b043270436c9bf6fcce2923a503]
+May-10 10:21:39.531 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:39.531 [Task submitter] INFO  nextflow.Session - [e4/04c7c0] Submitted process > RUN_NEXTCLADE (chunk_000028)
+May-10 10:21:44.564 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 29; name: RUN_NEXTCLADE (chunk_000027); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/c8/06df3ad95e1dc5b63decbf2c9894d7]
+May-10 10:21:44.566 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:44.566 [Task submitter] INFO  nextflow.Session - [1e/1ad346] Submitted process > PARSE_CHUNK (chunk_000003)
+May-10 10:21:44.568 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:44.568 [Task submitter] INFO  nextflow.Session - [54/89c115] Submitted process > PARSE_CHUNK (chunk_000007)
+May-10 10:21:46.271 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 30; name: RUN_NEXTCLADE (chunk_000028); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/e4/04c7c08080f1d8c9696ecef308d53e]
+May-10 10:21:46.275 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:21:46.276 [Task submitter] INFO  nextflow.Session - [16/209fff] Submitted process > PARSE_CHUNK (chunk_000004)
+May-10 10:22:02.911 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 32; name: PARSE_CHUNK (chunk_000006); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/ec/f32ccd116c24d5d1827fd77ccca2e3]
+May-10 10:22:02.916 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:22:02.916 [Task submitter] INFO  nextflow.Session - [39/3127eb] Submitted process > PARSE_CHUNK (chunk_000005)
+May-10 10:22:47.923 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 35; name: PARSE_CHUNK (chunk_000004); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/16/209ffff2dc3d595a2e2e734e79b826]
+May-10 10:22:47.927 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:22:47.928 [Task submitter] INFO  nextflow.Session - [35/f64544] Submitted process > PARSE_CHUNK (chunk_000009)
+May-10 10:23:10.173 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 33; name: PARSE_CHUNK (chunk_000003); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/1e/1ad346b28156e18f3effc7444bfba9]
+May-10 10:23:10.176 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:23:10.176 [Task submitter] INFO  nextflow.Session - [42/57d66e] Submitted process > PARSE_CHUNK (chunk_000010)
+May-10 10:23:21.104 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 34; name: PARSE_CHUNK (chunk_000007); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/54/89c115b3e23fc0ace5b52f5cbd9ca9]
+May-10 10:23:21.107 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:23:21.107 [Task submitter] INFO  nextflow.Session - [81/636298] Submitted process > PARSE_CHUNK (chunk_000012)
+May-10 10:23:38.993 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 38; name: PARSE_CHUNK (chunk_000010); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/42/57d66e05756b9b7d01c536e680f853]
+May-10 10:23:38.997 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:23:38.997 [Task submitter] INFO  nextflow.Session - [11/00e7c9] Submitted process > PARSE_CHUNK (chunk_000008)
+May-10 10:23:52.497 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 36; name: PARSE_CHUNK (chunk_000005); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/39/3127ebae55f2dfe6ddee98cf7e35ba]
+May-10 10:23:52.505 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:23:52.505 [Task submitter] INFO  nextflow.Session - [d7/c7f5a7] Submitted process > PARSE_CHUNK (chunk_000001)
+May-10 10:24:01.038 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 41; name: PARSE_CHUNK (chunk_000001); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d7/c7f5a75b206c981c302767002631b5]
+May-10 10:24:01.043 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:24:01.043 [Task submitter] INFO  nextflow.Session - [13/5a637c] Submitted process > PARSE_CHUNK (chunk_000014)
+May-10 10:24:21.023 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 42; name: PARSE_CHUNK (chunk_000014); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/13/5a637c48e426f01cf868892ce86982]
+May-10 10:24:21.027 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:24:21.027 [Task submitter] INFO  nextflow.Session - [25/fae51a] Submitted process > PARSE_CHUNK (chunk_000002)
+May-10 10:24:29.446 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 40; name: PARSE_CHUNK (chunk_000008); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/11/00e7c924d1574dee70cf752354a072]
+May-10 10:24:29.448 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:24:29.448 [Task submitter] INFO  nextflow.Session - [b6/1be318] Submitted process > PARSE_CHUNK (chunk_000013)
+May-10 10:24:33.314 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 43; name: PARSE_CHUNK (chunk_000002); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/25/fae51a07e535ed7d6077489ae00ee8]
+May-10 10:24:33.316 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:24:33.317 [Task submitter] INFO  nextflow.Session - [6f/1c396b] Submitted process > PARSE_CHUNK (chunk_000011)
+May-10 10:24:53.242 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 39; name: PARSE_CHUNK (chunk_000012); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/81/6362980b704506ed83ceddf23a592d]
+May-10 10:24:53.244 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:24:53.244 [Task submitter] INFO  nextflow.Session - [41/93f4cd] Submitted process > PARSE_CHUNK (chunk_000015)
+May-10 10:25:12.960 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 46; name: PARSE_CHUNK (chunk_000015); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/41/93f4cddb97b9eedd17ec8325f98ec7]
+May-10 10:25:12.964 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:25:12.964 [Task submitter] INFO  nextflow.Session - [db/e1bb1d] Submitted process > PARSE_CHUNK (chunk_000016)
+May-10 10:25:23.639 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 44; name: PARSE_CHUNK (chunk_000013); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b6/1be31891b53f0bba66f6c43aa2b8e8]
+May-10 10:25:23.642 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:25:23.642 [Task submitter] INFO  nextflow.Session - [86/97692e] Submitted process > PARSE_CHUNK (chunk_000017)
+May-10 10:25:26.713 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 37; name: PARSE_CHUNK (chunk_000009); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/35/f64544282d09b360e508efcbfd2ac7]
+May-10 10:25:26.715 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:25:26.715 [Task submitter] INFO  nextflow.Session - [d0/8f3594] Submitted process > PARSE_CHUNK (chunk_000018)
+May-10 10:25:42.854 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
+~> TaskHandler[id: 45; name: PARSE_CHUNK (chunk_000011); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/6f/1c396baa4ee5699146eed84b631431]
+~> TaskHandler[id: 47; name: PARSE_CHUNK (chunk_000016); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/db/e1bb1d7783531f776ceaae03900bbc]
+~> TaskHandler[id: 48; name: PARSE_CHUNK (chunk_000017); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/86/97692e91048a626193e990e1df2b0c]
+~> TaskHandler[id: 49; name: PARSE_CHUNK (chunk_000018); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d0/8f3594edd4d54ce1d878ee3483bd58]
+May-10 10:25:45.797 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 50; name: PARSE_CHUNK (chunk_000019); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/23/9e8e152fde73b4cf36431295a98bd7]
+~> TaskHandler[id: 51; name: PARSE_CHUNK (chunk_000021); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8a/e55ce34ea96a2527350f1d6098c2ae]
+~> TaskHandler[id: 52; name: PARSE_CHUNK (chunk_000024); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fd/e441a5d797208fd5fcf2c904a51a38]
+~> TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000023); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/91/1a445b96c27fc9c5acbb1ed166281a]
+~> TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000022); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/0e/7a404cb3eaa5aeebbca378944f913d]
+~> TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000020); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/c8/1a9bd58eb9eb8b28463682d7716a5b]
+~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000026); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fc/11bd4a7ffd59dbee6ec7f8d6ba3a1e]
+~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/95/9609ee645e551f5f25afc3bdc02fdf]
+~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000029); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8b/2b817f19f79258c913e67f0d821023]
+~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000027); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/c35f70877575e205c77d5eda65b69b]
+May-10 10:26:29.929 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 45; name: PARSE_CHUNK (chunk_000011); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/6f/1c396baa4ee5699146eed84b631431]
+May-10 10:26:29.932 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:26:29.932 [Task submitter] INFO  nextflow.Session - [23/9e8e15] Submitted process > PARSE_CHUNK (chunk_000019)
+May-10 10:26:37.055 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 48; name: PARSE_CHUNK (chunk_000017); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/86/97692e91048a626193e990e1df2b0c]
+May-10 10:26:37.060 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:26:37.064 [Task submitter] INFO  nextflow.Session - [8a/e55ce3] Submitted process > PARSE_CHUNK (chunk_000021)
+May-10 10:27:17.644 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 47; name: PARSE_CHUNK (chunk_000016); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/db/e1bb1d7783531f776ceaae03900bbc]
+May-10 10:27:17.647 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:27:17.647 [Task submitter] INFO  nextflow.Session - [fd/e441a5] Submitted process > PARSE_CHUNK (chunk_000024)
+May-10 10:28:46.663 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 52; name: PARSE_CHUNK (chunk_000024); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fd/e441a5d797208fd5fcf2c904a51a38]
+May-10 10:28:46.665 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:28:46.665 [Task submitter] INFO  nextflow.Session - [91/1a445b] Submitted process > PARSE_CHUNK (chunk_000023)
+May-10 10:29:44.579 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 49; name: PARSE_CHUNK (chunk_000018); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/d0/8f3594edd4d54ce1d878ee3483bd58]
+May-10 10:29:44.581 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:29:44.581 [Task submitter] INFO  nextflow.Session - [0e/7a404c] Submitted process > PARSE_CHUNK (chunk_000022)
+May-10 10:30:42.862 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
+~> TaskHandler[id: 50; name: PARSE_CHUNK (chunk_000019); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/23/9e8e152fde73b4cf36431295a98bd7]
+~> TaskHandler[id: 51; name: PARSE_CHUNK (chunk_000021); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8a/e55ce34ea96a2527350f1d6098c2ae]
+~> TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000023); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/91/1a445b96c27fc9c5acbb1ed166281a]
+~> TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000022); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/0e/7a404cb3eaa5aeebbca378944f913d]
+May-10 10:30:45.857 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 6 -- tasks to be submitted are shown below
+~> TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000020); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/c8/1a9bd58eb9eb8b28463682d7716a5b]
+~> TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000026); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fc/11bd4a7ffd59dbee6ec7f8d6ba3a1e]
+~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/95/9609ee645e551f5f25afc3bdc02fdf]
+~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000029); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8b/2b817f19f79258c913e67f0d821023]
+~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000027); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/c35f70877575e205c77d5eda65b69b]
+~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000028); status: NEW; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b2/d57608a5eea6b0e3754ab0d836e807]
+May-10 10:31:03.248 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 51; name: PARSE_CHUNK (chunk_000021); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8a/e55ce34ea96a2527350f1d6098c2ae]
+May-10 10:31:03.274 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:31:03.274 [Task submitter] INFO  nextflow.Session - [c8/1a9bd5] Submitted process > PARSE_CHUNK (chunk_000020)
+May-10 10:31:10.083 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 50; name: PARSE_CHUNK (chunk_000019); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/23/9e8e152fde73b4cf36431295a98bd7]
+May-10 10:31:10.085 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:31:10.085 [Task submitter] INFO  nextflow.Session - [fc/11bd4a] Submitted process > PARSE_CHUNK (chunk_000026)
+May-10 10:33:30.430 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 53; name: PARSE_CHUNK (chunk_000023); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/91/1a445b96c27fc9c5acbb1ed166281a]
+May-10 10:33:30.433 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:33:30.433 [Task submitter] INFO  nextflow.Session - [95/9609ee] Submitted process > PARSE_CHUNK (chunk_000025)
+May-10 10:34:24.912 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 54; name: PARSE_CHUNK (chunk_000022); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/0e/7a404cb3eaa5aeebbca378944f913d]
+May-10 10:34:24.915 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:34:24.916 [Task submitter] INFO  nextflow.Session - [8b/2b817f] Submitted process > PARSE_CHUNK (chunk_000029)
+May-10 10:34:26.234 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 55; name: PARSE_CHUNK (chunk_000020); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/c8/1a9bd58eb9eb8b28463682d7716a5b]
+May-10 10:34:26.236 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:34:26.236 [Task submitter] INFO  nextflow.Session - [40/c35f70] Submitted process > PARSE_CHUNK (chunk_000027)
+May-10 10:35:26.561 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 56; name: PARSE_CHUNK (chunk_000026); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/fc/11bd4a7ffd59dbee6ec7f8d6ba3a1e]
+May-10 10:35:26.563 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:35:26.563 [Task submitter] INFO  nextflow.Session - [b2/d57608] Submitted process > PARSE_CHUNK (chunk_000028)
+May-10 10:35:42.871 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
+~> TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/95/9609ee645e551f5f25afc3bdc02fdf]
+~> TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000029); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8b/2b817f19f79258c913e67f0d821023]
+~> TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000027); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/c35f70877575e205c77d5eda65b69b]
+~> TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000028); status: RUNNING; exit: -; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b2/d57608a5eea6b0e3754ab0d836e807]
+May-10 10:35:52.848 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 58; name: PARSE_CHUNK (chunk_000029); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/8b/2b817f19f79258c913e67f0d821023]
+May-10 10:36:01.235 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 57; name: PARSE_CHUNK (chunk_000025); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/95/9609ee645e551f5f25afc3bdc02fdf]
+May-10 10:37:06.258 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 59; name: PARSE_CHUNK (chunk_000027); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/40/c35f70877575e205c77d5eda65b69b]
+May-10 10:39:17.008 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 60; name: PARSE_CHUNK (chunk_000028); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/b2/d57608a5eea6b0e3754ab0d836e807]
+May-10 10:39:17.038 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+May-10 10:39:17.038 [Task submitter] INFO  nextflow.Session - [69/ac20da] Submitted process > AGGREGATE_USAGE (aggregate)
+May-10 10:39:46.863 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 61; name: AGGREGATE_USAGE (aggregate); status: COMPLETED; exit: 0; error: -; workDir: /Users/leili/Documents/GitHub/NextAA/work/69/ac20da6fd52887333c148f91ae5212]
+May-10 10:39:46.877 [main] DEBUG nextflow.Session - Session await > all processes finished
+May-10 10:39:46.969 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
+May-10 10:39:46.969 [main] DEBUG nextflow.Session - Session await > all barriers passed
+May-10 10:39:46.972 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'TaskFinalizer' shutdown completed (hard=false)
+May-10 10:39:46.972 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'PublishDir' shutdown completed (hard=false)
+May-10 10:39:46.976 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=61; failedCount=0; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=2h 13m 15s; failedDuration=0ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=4; peakCpus=10; peakMemory=32 GB; ]
+May-10 10:39:47.221 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+May-10 10:39:47.231 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'FileTransfer' shutdown completed (hard=false)
+May-10 10:39:47.232 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye

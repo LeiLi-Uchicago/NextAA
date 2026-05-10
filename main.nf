@@ -117,7 +117,7 @@ process PARSE_CHUNK {
     publishDir parsedDir, mode: 'copy', pattern: '*'
 
     input:
-    tuple val(chunk_id), path(chunk_dir), path(raw_fasta)
+    tuple val(chunk_id), path(chunk_dir)
     path metadata
     path run_config
     path dataset
@@ -131,7 +131,6 @@ process PARSE_CHUNK {
     ${params.pipeline_cmd} parse-chunk \
       --virus '${params.virus}' \
       --aligned-fasta '${chunk_dir}/aligned.fasta' \
-      --raw-fasta '${raw_fasta}' \
       --ndjson '${chunk_dir}/results.ndjson' \
       --translations-dir '${chunk_dir}/translations' \
       --metadata '${metadata}' \
@@ -191,20 +190,15 @@ workflow {
     cleaned_metadata_ch = prepared[2].first()
     chunks_ch = prepared[5]
 
-    raw_chunks_ch = chunks_ch
+    chunk_pairs = chunks_ch
         .flatten()
-
-    chunk_pairs = raw_chunks_ch
         .map { chunk_fasta -> tuple(chunk_fasta.baseName, chunk_fasta) }
         .combine(dataset_ch)
 
     nextclade_runs = RUN_NEXTCLADE(chunk_pairs)
-    parse_inputs = nextclade_runs.join(
-        raw_chunks_ch.map { chunk_fasta -> tuple(chunk_fasta.baseName, chunk_fasta) }
-    )
 
     parsed = PARSE_CHUNK(
-        parse_inputs,
+        nextclade_runs,
         cleaned_metadata_ch,
         run_config_ch,
         dataset_ch

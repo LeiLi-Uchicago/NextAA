@@ -79,7 +79,7 @@ Low-support insertions are filtered from the usage tables by default using `--in
 
 `sequences_with_insertions.tsv` includes `supporting_strains` and `in_usage_tables` columns so you can see whether each insertion passed the usage-table cutoff.
 
-Codons in usage tables are recovered from each strain's original nucleotide sequence and Nextclade translation, not from aligned FASTA coordinates. The aggregation step also writes codon validation CSV reports for `usage_*_by_Year_month.tsv` tables.
+Codons in usage tables are inferred from Nextclade's aligned nucleotide FASTA and Nextclade translation outputs. The aggregation step also writes codon validation CSV reports for `usage_*_by_Year_month.tsv` tables so gapped, unavailable, ambiguous, or mismatched codons can be quantified.
 
 For long chunk parses, enable progress logging:
 
@@ -87,7 +87,6 @@ For long chunk parses, enable progress logging:
 nextclade-usage-pipeline parse-chunk \
   --virus sars-cov-2 \
   --aligned-fasta run_output/nextclade/chunk_000001/aligned.fasta \
-  --raw-fasta run_output/chunks/chunk_000001.fasta \
   --ndjson run_output/nextclade/chunk_000001/results.ndjson \
   --translations-dir run_output/nextclade/chunk_000001/translations \
   --metadata test_data/metadata.tsv \
