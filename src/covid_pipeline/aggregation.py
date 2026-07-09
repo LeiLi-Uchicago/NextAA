@@ -196,6 +196,9 @@ def _write_grouped_tsvs(result: pl.DataFrame, output_dir: Path, run_config: RunC
                 condition,
             )
         )
+    year_month_condition = pl.col("Year").is_not_null() & pl.col("Month").is_not_null()
+    for column in NORMALIZED_GROUP_COLUMNS:
+        year_month_condition = year_month_condition & pl.col(column).is_null()
     specs.append(
         (
             "by_Year_month",
@@ -207,10 +210,7 @@ def _write_grouped_tsvs(result: pl.DataFrame, output_dir: Path, run_config: RunC
                 pl.col("Year"),
                 pl.col("Month"),
             ],
-            pl.col("Year").is_not_null()
-            & pl.col("Month").is_not_null()
-            & pl.col("group_1").is_null()
-            & pl.col("group_2").is_null(),
+            year_month_condition,
         )
     )
 
@@ -270,7 +270,13 @@ def aggregate_usage(
             _aggregate_slice(frame, ["Year", "Month"]),
         ]
         for column in group_columns:
-            chunk_slices.append(_aggregate_slice(frame, [column, "Year", "Month"]))
+            # Drop rows where the grouping value is null: otherwise those rows
+            # (group value null, Year/Month set) are indistinguishable from the
+            # plain Year/Month totals slice above and would be double-counted in
+            # the by_Year_month output.
+            chunk_slices.append(
+                _aggregate_slice(frame.filter(pl.col(column).is_not_null()), [column, "Year", "Month"])
+            )
         chunk_result = _sum_counts(pl.concat(chunk_slices, how="vertical"), result_keys)
         result = _accumulate_counts(result, chunk_result, result_keys)
 
