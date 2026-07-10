@@ -12,6 +12,7 @@ params.group_by = null
 params.nextclade_version = 'nextclade3'
 params.chunk_size = 5000
 params.insertion_support_cutoff = 10
+params.min_cds_coverage = null
 params.pipeline_cmd = "PYTHONPATH=${projectDir}/src python -m covid_pipeline.cli"
 params.nextclade_bin = 'nextclade3'
 
@@ -127,6 +128,7 @@ process PARSE_CHUNK {
     path "${chunk_id}.insertions.tsv"
 
     script:
+    def minCoverageArg = params.min_cds_coverage != null ? "--min-cds-coverage ${params.min_cds_coverage}" : ''
     """
     ${params.pipeline_cmd} parse-chunk \
       --virus '${params.virus}' \
@@ -138,7 +140,8 @@ process PARSE_CHUNK {
       --run-config-path '${run_config}' \
       --output-parquet '${chunk_id}.parquet' \
       --output-insertions '${chunk_id}.insertions.tsv' \
-      --chunk-id '${chunk_id}'
+      --chunk-id '${chunk_id}' \
+      ${minCoverageArg}
     """
 }
 

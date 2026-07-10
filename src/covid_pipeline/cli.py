@@ -55,6 +55,15 @@ def _build_parser() -> argparse.ArgumentParser:
     parse.add_argument("--chunk-id")
     parse.add_argument("--verbose", action="store_true")
     parse.add_argument("--progress-every", type=int, default=100)
+    parse.add_argument(
+        "--min-cds-coverage",
+        type=float,
+        default=None,
+        help=(
+            "Drop a CDS for a strain when its Nextclade cdsCoverage is below this "
+            "fraction (0-1). Off by default."
+        ),
+    )
 
     aggregate = subparsers.add_parser("aggregate")
     aggregate.add_argument("--virus", default="sars-cov-2")
@@ -119,6 +128,7 @@ def main() -> None:
             chunk_id=args.chunk_id,
             verbose=args.verbose,
             progress_every=args.progress_every,
+            min_cds_coverage=args.min_cds_coverage,
         )
     else:
         usage_result = aggregate_usage(

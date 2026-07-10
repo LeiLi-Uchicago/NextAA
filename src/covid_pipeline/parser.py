@@ -19,11 +19,17 @@ from .constants import (
     STATE_MISSING,
     STATE_OBSERVED,
 )
-from .codon_recovery import validation_category_for
+from .codon_recovery import translate_codon, validation_category_for
+from .duplication_norm import DuplicationWindow, canonicalize_sequence, detect_windows
 from .gff import CDSAnnotation, load_cds_annotations
 from .io_utils import read_fasta_map, should_ignore_path
 from .manifest import current_timestamp, load_manifest, save_manifest
-from .virus_config import NORMALIZED_GROUP_COLUMNS, load_run_config, resolve_run_config
+from .virus_config import (
+    NORMALIZED_GROUP_COLUMNS,
+    duplication_specs,
+    load_run_config,
+    resolve_run_config,
+)
 
 AA_SUB_RE = re.compile(r"^(?P<cds>[^:]+):(?P<ref>[A-Z*])(?P<pos>\d+)(?P<alt>[A-Z*])$")
 AA_DEL_RE = re.compile(r"^(?P<cds>[^:]+):(?P<start>\d+)(?:-(?P<end>\d+))?$")
@@ -220,20 +226,37 @@ def _insertion_label(cds: str, position: int, offset: int) -> str:
     return f"{cds}:{position}+{offset}"
 
 
-def _terminal_gap_positions(sequence: str) -> set[int]:
-    positions: set[int] = set()
+def _observed_core_range(
+    aa_sequence: str,
+    *,
+    rederived: set[int],
+    frameshifts: set[int],
+    unknown: set[int],
+    unsequenced: set[int],
+) -> tuple[int | None, int | None]:
+    """1-based span between the first and last genuinely-observed residue.
 
-    left = 0
-    while left < len(sequence) and sequence[left] == "-":
-        positions.add(left + 1)
-        left += 1
-
-    right = len(sequence) - 1
-    while right >= left and sequence[right] == "-":
-        positions.add(right + 1)
-        right -= 1
-
-    return positions
+    A position is "observed" when it carries a concrete amino acid (not a gap "-" or
+    ambiguous "X") and is not flagged missing/unsequenced/frameshift by Nextclade
+    (unless it was re-derived from the canonicalised duplication alignment, in which
+    case the residue itself is authoritative). Positions outside this span are
+    leading/trailing incompleteness from truncated sequences and are dropped;
+    everything inside is kept, so internal deletions (including the RSV G duplication
+    block) are preserved. Returns ``(None, None)`` when nothing is observed.
+    """
+    lo: int | None = None
+    hi: int | None = None
+    for index, residue in enumerate(aa_sequence, start=1):
+        if residue == "-" or residue == "X":
+            continue
+        if index not in rederived and (
+            index in frameshifts or index in unknown or index in unsequenced
+        ):
+            continue
+        if lo is None:
+            lo = index
+        hi = index
+    return lo, hi
 
 
 def _extract_codon(aligned_nt: str, annotation: CDSAnnotation, aa_position: int) -> str:
@@ -250,6 +273,49 @@ def _extract_codon(aligned_nt: str, annotation: CDSAnnotation, aa_position: int)
     if "-" in codon:
         return STATE_DELETION
     return codon.upper()
+
+
+def _residue_from_codon(codon: str) -> str:
+    if codon == STATE_DELETION:
+        return "-"
+    if len(codon) != 3:
+        return "X"
+    residue = translate_codon(codon)
+    return residue if residue is not None else "X"
+
+
+def _apply_duplication_norm(
+    aligned_nt: str,
+    seq_name: str,
+    translations: dict[str, dict[str, str]],
+    annotations: dict[str, CDSAnnotation],
+    windows: list[DuplicationWindow],
+) -> tuple[str, dict[str, set[int]]]:
+    """Canonicalise duplication-region gaps for a single strain.
+
+    Rewrites the aligned nucleotide sequence so any duplication-scale deletion lands
+    in a fixed set of columns, then re-derives the affected residues in the CDS
+    translation so codons and amino acids stay in sync. Returns the (possibly
+    rewritten) sequence and, per CDS, the aa positions that were re-derived from the
+    canonical alignment -- callers skip stale Nextclade range annotations there.
+    """
+    normalized, changed = canonicalize_sequence(aligned_nt, windows)
+    if not changed:
+        return aligned_nt, {}
+    rederived: dict[str, set[int]] = {}
+    for window in changed:
+        annotation = annotations.get(window.cds)
+        sequence_map = translations.get(window.cds)
+        if annotation is None or sequence_map is None or seq_name not in sequence_map:
+            continue
+        aa_sequence = list(sequence_map[seq_name])
+        positions = rederived.setdefault(window.cds, set())
+        for aa_position in range(window.aa_lo, min(window.aa_hi, len(aa_sequence)) + 1):
+            codon = _extract_codon(normalized, annotation, aa_position)
+            aa_sequence[aa_position - 1] = _residue_from_codon(codon)
+            positions.add(aa_position)
+        sequence_map[seq_name] = "".join(aa_sequence)
+    return normalized, rederived
 
 
 def _nuc_insertions_by_cds(
@@ -298,7 +364,11 @@ def _build_counts_for_sequence(
     record: dict,
     annotations: dict[str, CDSAnnotation],
     translations: dict[str, dict[str, str]],
+    rederived_positions: dict[str, set[int]] | None = None,
+    min_cds_coverage: float | None = None,
 ) -> tuple[Counter[tuple[object, ...]], list[dict[str, object]]]:
+    rederived_positions = rederived_positions or {}
+    cds_coverage = record.get("cdsCoverage") if isinstance(record.get("cdsCoverage"), dict) else {}
     aa_deletions = {
         cds: positions
         for cds, positions in _parse_unknown_ranges(record.get("aaDeletions")).items()
@@ -317,6 +387,12 @@ def _build_counts_for_sequence(
         seq_name = record.get("seqName") or record.get("name") or record.get("seq_name")
         if seq_name not in sequence_map or cds not in annotations:
             continue
+        if min_cds_coverage is not None:
+            coverage = cds_coverage.get(cds)
+            if coverage is not None and coverage < min_cds_coverage:
+                # Too little of this CDS was sequenced; drop it for this strain
+                # rather than emit a gene made mostly of missing/deletion calls.
+                continue
         aa_sequence = sequence_map[seq_name]
         annotation = annotations[cds]
         for aa_position, residue in enumerate(aa_sequence, start=1):
@@ -336,12 +412,25 @@ def _build_counts_for_sequence(
                     "frame": None,
                 }
             )
-        terminal_gap_positions = _terminal_gap_positions(aa_sequence)
+        cds_rederived = rederived_positions.get(cds, set())
+        core_lo, core_hi = _observed_core_range(
+            aa_sequence,
+            rederived=cds_rederived,
+            frameshifts=aa_frameshifts.get(cds, set()),
+            unknown=aa_unknown.get(cds, set()),
+            unsequenced=aa_unsequenced.get(cds, set()),
+        )
         for index, residue in enumerate(aa_sequence, start=1):
-            if index in terminal_gap_positions:
+            # Drop leading/trailing incompleteness (gap/DEL/MISSING/X from truncated
+            # sequences); keep only the observed core, internal deletions included.
+            if core_lo is None or index < core_lo or index > core_hi:
                 continue
             position = _position_label(cds, index)
-            if index in aa_frameshifts.get(cds, set()):
+            # Positions re-derived from the canonicalised duplication alignment carry
+            # authoritative residue/codon; skip stale Nextclade range annotations
+            # there and rely on the residue itself (e.g. "-" for the deletion).
+            record_override = index not in cds_rederived
+            if record_override and index in aa_frameshifts.get(cds, set()):
                 counts.update(
                     [
                         _row(
@@ -355,7 +444,7 @@ def _build_counts_for_sequence(
                     ]
                 )
                 continue
-            if index in aa_unknown.get(cds, set()):
+            if record_override and index in aa_unknown.get(cds, set()):
                 counts.update(
                     [
                         _row(
@@ -369,7 +458,7 @@ def _build_counts_for_sequence(
                     ]
                 )
                 continue
-            if index in aa_unsequenced.get(cds, set()):
+            if record_override and index in aa_unsequenced.get(cds, set()):
                 counts.update(
                     [
                         _row(
@@ -383,7 +472,7 @@ def _build_counts_for_sequence(
                     ]
                 )
                 continue
-            if index in aa_deletions.get(cds, set()) or residue == "-":
+            if (record_override and index in aa_deletions.get(cds, set())) or residue == "-":
                 counts.update(
                     [
                         _row(
@@ -472,6 +561,24 @@ def _build_insertions_for_sequence(
     return rows
 
 
+def _resolve_duplication_windows(
+    dataset_path: Path,
+    annotations: dict[str, CDSAnnotation],
+    virus: str,
+) -> list[DuplicationWindow]:
+    specs = duplication_specs(virus)
+    if not specs:
+        return []
+    reference_path = dataset_path if dataset_path.is_file() else dataset_path / "reference.fasta"
+    if not reference_path.exists():
+        return []
+    reference_map = read_fasta_map(reference_path)
+    if not reference_map:
+        return []
+    reference = next(iter(reference_map.values()))
+    return detect_windows(reference, annotations, specs)
+
+
 def parse_chunk_outputs(
     *,
     aligned_fasta_path: Path,
@@ -487,6 +594,7 @@ def parse_chunk_outputs(
     chunk_id: str | None = None,
     verbose: bool = False,
     progress_every: int = 100,
+    min_cds_coverage: float | None = None,
 ) -> dict[str, object]:
     run_config = (
         load_run_config(run_config_path)
@@ -499,6 +607,7 @@ def parse_chunk_outputs(
     aligned_nt = read_fasta_map(aligned_fasta_path)
     records = _load_ndjson(ndjson_path)
     translations = _load_translations(translations_dir)
+    duplication_windows = _resolve_duplication_windows(dataset_path, annotations, run_config.virus)
 
     counts: Counter[tuple[object, ...]] = Counter()
     validation_rows: list[dict[str, object]] = []
@@ -510,6 +619,14 @@ def parse_chunk_outputs(
             raise ValueError(f"Aligned FASTA strain {strain} missing from metadata")
         record = records.get(strain, {})
         record.setdefault("seqName", strain)
+        seq_name = record.get("seqName") or strain
+        sequence, rederived_positions = _apply_duplication_norm(
+            sequence,
+            seq_name,
+            translations,
+            annotations,
+            duplication_windows,
+        )
         sequence_counts, sequence_validation_rows = _build_counts_for_sequence(
             aligned_nt=sequence,
             strain=strain,
@@ -517,6 +634,8 @@ def parse_chunk_outputs(
             record=record,
             annotations=annotations,
             translations=translations,
+            rederived_positions=rederived_positions,
+            min_cds_coverage=min_cds_coverage,
         )
         counts.update(sequence_counts)
         validation_rows.extend(sequence_validation_rows)

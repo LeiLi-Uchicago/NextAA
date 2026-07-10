@@ -31,6 +31,36 @@ SUPPORTED_VIRUSES = ("sars-cov-2", "rsv-a", "rsv-b")
 
 
 @dataclass(frozen=True)
+class DuplicationSpec:
+    """A known in-frame tandem duplication in a CDS.
+
+    RSV G carries a tandem duplication (RSV-A ON1: 72 nt; RSV-B BA: 60 nt). Strains
+    predating the duplication align to the modern (post-duplication) Nextclade
+    reference with a floating gap, because the duplicated copy can be deleted from
+    several near-equal-scoring columns inside the repeat. ``cds`` and ``unit`` let the
+    pipeline locate the repeat in the dataset reference and canonicalise that gap so
+    the deletion lands in the same columns for every strain.
+    """
+
+    cds: str
+    unit: int
+
+
+# Per-virus known duplications used to canonicalise gap placement after Nextclade
+# alignment. Coordinates are not hard-coded: the repeat is detected in the dataset
+# reference at parse time (see ``duplication_norm``), so this stays correct across
+# Nextclade dataset/reference updates.
+DUPLICATION_SPECS: dict[str, tuple[DuplicationSpec, ...]] = {
+    "rsv-a": (DuplicationSpec(cds="G", unit=72),),
+    "rsv-b": (DuplicationSpec(cds="G", unit=60),),
+}
+
+
+def duplication_specs(virus: str) -> tuple[DuplicationSpec, ...]:
+    return DUPLICATION_SPECS.get(virus, ())
+
+
+@dataclass(frozen=True)
 class GroupingSpec:
     label: str
     aliases: tuple[str, ...]

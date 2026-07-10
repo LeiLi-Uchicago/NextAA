@@ -20,3 +20,6 @@
 /old_res
 run.sh
 run.sh
+rsv_test_data/representative_ref_A.fasta
+/rsv_test_data
+/rsv_test_data
