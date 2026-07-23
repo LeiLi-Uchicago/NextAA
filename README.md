@@ -128,8 +128,11 @@ nextflow run main.nf --pathogen h1n1 --input_dir /path/to/H1N1
 
 | Pathogen | Pipeline | Required input |
 |---|---|---|
-| `sars-cov-2`, `rsv-a`, `rsv-b` | non-segmented | `--fasta`, `--metadata` |
+| `sars-cov-2`, `rsv-a`, `rsv-b`, `chikv` | non-segmented | `--fasta`, `--metadata` |
 | `h1n1`, `h3n2`, `b-vic`, `b-yam`, `h5nx` | segmented (influenza) | `--input_dir` |
+
+Influenza `--input_dir` is a GISAID download directory holding `*-NT.fasta` (headers
+`Isolate_Name|Isolate_Id|gene`) and the `.xls`/`.xlsx` metadata.
 
 Outputs are namespaced per pathogen under `results/<pathogen>/`, so runs can never
 collide. Override with `--outdir`.
@@ -161,15 +164,15 @@ nextflow run main.nf --pathogen rsv-a \
   --fasta seqs.fasta --metadata meta.tsv --dataset_path run_output/dataset
 ```
 
-A custom Nextclade-supported species (non-segmented) still works without a registry
-entry by passing the virus and dataset explicitly:
+Run every species at once with `./run_all.sh` (or `./run_all.sh rsv-a h1n1` for a
+subset); it documents the input layout each pathogen expects.
+
+Precedence is **params default < registry entry < CLI flag**, so a one-off override
+works without editing the registry:
 
 ```bash
-nextflow run main.nf --pathogen sars-cov-2 \
-  --virus chikv --dataset_name community/v-gen-lab/chikV/genotypes \
-  --dataset_version 2026-04-14 \
-  --fasta Chikv_data/sequences.fasta --metadata Chikv_data/metadata.tsv \
-  --group_by clade --outdir results/chikv
+nextflow run main.nf --pathogen chikv --dataset_version 2026-05-01 \
+  --fasta Chikv_data/sequences.fasta --metadata Chikv_data/metadata.tsv
 ```
 
 LSF: add `-profile lsf`.
