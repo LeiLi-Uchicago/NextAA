@@ -28,5 +28,8 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]
+# "flu" is the FLUAA subtree, whose modules import as `scripts.*` / `flu_pipeline.*`.
+# Phase 1 of the merge keeps the two pipelines side by side sharing no code, so both
+# roots are on the path and both suites run together.
+pythonpath = ["src", "flu"]
+testpaths = ["tests", "flu/tests"]

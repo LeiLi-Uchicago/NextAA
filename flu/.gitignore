@@ -7,4 +7,10 @@ work/
 results/
 counts.sqlite
 
-/tests
+# NOTE: `/tests` used to be ignored here, which meant FLUAA's test suite was never
+# committed (test_terminal_gap.py existed only on one machine). Tests are tracked now;
+# ignore only the bulky run outputs and data that used to live under tests/.
+tests/*.png
+tests/*.Rmd
+tests/H1N1/
+tests/test/

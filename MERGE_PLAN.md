@@ -95,14 +95,38 @@ not an input fixture, and its only small frozen Nextclade fixture is HA-only, so
 goldens are captured in Phase 1 when FLUAA lands. The harness is pathogen-agnostic —
 a flu fixture drops into `tests/fixtures/<pathogen>/` and is picked up automatically.
 
-### Phase 1 — Mechanical merge (shares nothing)
+### Phase 1 — Mechanical merge (shares nothing) — **DONE**
 
-- `git subtree add --prefix=flu https://github.com/LeiLi-Uchicago/FLUAA.git main`
-  (or add FLUAA as a remote and `merge --allow-unrelated-histories`), preserving history.
-- Land FLUAA as `src/flu_pipeline/`, `workflows/flu/`, `refs/`, `envs/`, `assets/`.
-- Both pipelines still runnable exactly as before, zero shared code.
+- FLUAA merged via `git subtree add --prefix=flu`, **history preserved** (33 commits;
+  per-file history reachable from the FLUAA-side commits, e.g.
+  `git log f1cafb7 -- scripts/generate_counts.py`). Blame across the boundary uses the
+  old root-relative path, which is normal for a subtree merge.
+- FLUAA left **in place at `flu/`**, deliberately not reorganized. Its Nextflow
+  references `${projectDir}/scripts/...`, so relocating files is the risky part and is
+  deferred to Phase 2, where the goldens now cover both pipelines.
+- FLUAA's `tests/test_terminal_gap.py` was untracked in FLUAA (same `/tests` ignore bug
+  as NextAA had) and is now committed at `flu/tests/`.
+- Combined suite runs both pipelines: `pythonpath = ["src", "flu"]`,
+  `testpaths = ["tests", "flu/tests"]`. **38 passed.**
+- **Flu goldens added** (`tests/fixtures/flu-h1n1`, 24 KB): a frozen segmented Nextclade
+  result dir (`all_HA/`) replayed through FLUAA's `generate_counts.py`. Fixtures now
+  declare their pipeline in `fixture.json` (`kind: flu | nextaa`), mirroring the
+  pathogen registry Phase 2 introduces.
 
-**Acceptance:** both pipelines reproduce their Phase-0 goldens from the merged repo.
+**Isolation verified, not assumed:** sabotaging FLUAA's `observed_span` fails only the
+`flu-h1n1` golden and leaves both RSV goldens green; sabotaging NextAA's
+`duplication_norm` fails only the RSV goldens. Regressions are caught *and* attributed
+to the right pathogen.
+
+**Isolation bug found and contained:** Nextflow loads the launch-directory config as
+well as the project one, so `nextflow run flu/main.nf` from the repo root let NextAA's
+params override FLUAA's — `outdir` became `nf_run` instead of `results/H1N1` and
+`pipeline_cmd` pointed at a nonexistent `flu/src`. Flu must be run as
+`nextflow -C flu/nextflow.config run flu/main.nf -profile H1N1`; `-C` loads only that
+config. `tests/test_config_isolation.py` fails if a new param name is declared in both
+configs. Phase 2's unified entrypoint removes the footgun structurally.
+
+**Acceptance met:** both pipelines reproduce their goldens from the merged repo.
 
 ### Phase 2 — Single entrypoint
 

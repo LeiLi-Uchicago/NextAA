@@ -10,11 +10,13 @@ independent of the installed Nextclade version.
 """
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
-from covid_pipeline.aggregation import aggregate_insertions, aggregate_usage
-from covid_pipeline.parser import parse_chunk_outputs
-
+REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES_ROOT = Path(__file__).resolve().parent / "fixtures"
 GOLDENS_ROOT = Path(__file__).resolve().parent / "goldens"
 
@@ -30,9 +32,49 @@ def available_pathogens() -> list[str]:
     return sorted(p.name for p in FIXTURES_ROOT.iterdir() if (p / "nextclade").is_dir())
 
 
+def fixture_kind(fixture: Path) -> str:
+    """Which pipeline a fixture belongs to.
+
+    Declared explicitly in fixture.json rather than sniffed, mirroring the pathogen
+    registry the merge is heading toward. Defaults to the non-segmented (NextAA)
+    pipeline for fixtures predating the marker.
+    """
+    marker = fixture / "fixture.json"
+    if marker.exists():
+        return json.loads(marker.read_text(encoding="utf-8")).get("kind", "nextaa")
+    return "nextaa"
+
+
 def run_pipeline(pathogen: str, out_dir: Path) -> None:
-    """Run parse + aggregate for one fixture, writing all tables into out_dir."""
+    """Run the appropriate pipeline for one fixture, writing all tables into out_dir."""
     fixture = FIXTURES_ROOT / pathogen
+    if fixture_kind(fixture) == "flu":
+        _run_flu(fixture, out_dir)
+    else:
+        _run_nextaa(pathogen, fixture, out_dir)
+
+
+def _run_flu(fixture: Path, out_dir: Path) -> None:
+    """Drive FLUAA's generate_counts.py over a frozen segmented Nextclade fixture."""
+    result_dirs = sorted(p for p in (fixture / "nextclade").iterdir() if p.is_dir())
+    command = [
+        sys.executable,
+        str(REPO_ROOT / "flu" / "scripts" / "generate_counts.py"),
+        "--metadata", str(fixture / "metadata.csv"),
+        "--nextclade-dirs", *[str(p) for p in result_dirs],
+        "--outdir", str(out_dir / "count"),
+        "--insertion-min-support", str(INSERTION_SUPPORT_CUTOFF),
+        "--clade-columns", "HA_clade",
+    ]
+    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "flu")}
+    subprocess.run(command, check=True, capture_output=True, env=env)
+
+
+def _run_nextaa(pathogen: str, fixture: Path, out_dir: Path) -> None:
+    """Run parse + aggregate for one non-segmented fixture."""
+    from covid_pipeline.aggregation import aggregate_insertions, aggregate_usage
+    from covid_pipeline.parser import parse_chunk_outputs
+
     work = out_dir / "_work"
     parsed = work / "parsed"
     parsed.mkdir(parents=True, exist_ok=True)

@@ -113,6 +113,27 @@ nextclade-usage-pipeline parse-chunk \
 `prepare-inputs` writes `run_config.json`, which records the resolved grouping columns for the run. `parse-chunk` and `aggregate` should use that file when available.
 You can override the default grouping columns with `--group-by col1,col2`.
 
+## Influenza (FLUAA) — `flu/`
+
+The FLUAA influenza pipeline lives under `flu/` (merged with its history preserved).
+During this phase of the merge the two pipelines share **no code**: NextAA handles
+non-segmented viruses (SARS-CoV-2, RSV-A/B), `flu/` handles segmented influenza
+(H1N1, H3N2, B_VIC, B_YAM, H5NX). See `MERGE_PLAN.md`.
+
+Run a flu subtype with **`-C flu/nextflow.config`**:
+
+```bash
+nextflow -C flu/nextflow.config run flu/main.nf -profile H1N1
+```
+
+The `-C` is required, not cosmetic. Nextflow loads the config in the launch directory
+as well as the project one, so launching `flu/main.nf` from the repo root without it
+lets NextAA's params override FLUAA's — `outdir` becomes `nf_run` instead of
+`results/H1N1`, and `pipeline_cmd` points at a path that does not exist. `-C` loads
+only the named config. `tests/test_config_isolation.py` guards against new param
+collisions between the two pipelines. The unified `--pathogen` entrypoint in the next
+phase removes this footgun.
+
 ## Nextflow
 
 The repository includes a Nextflow workflow that automates dataset download, chunk preparation, per-chunk Nextclade runs, parsing, and final aggregation.
