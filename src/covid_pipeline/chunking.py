@@ -107,10 +107,15 @@ def scan_fasta_strains(fasta_path: Path) -> tuple[list[str], int]:
 
 
 def _date_invalid_expr() -> pl.Expr:
+    # Year/Month are normally Utf8 (see normalize_metadata), but callers may hand us a
+    # frame where they are numeric. Compare the label sentinels against a Utf8 cast so
+    # the expression is dtype-agnostic instead of raising on numeric columns.
+    year_text = pl.col("Year").cast(pl.Utf8, strict=False)
+    month_text = pl.col("Month").cast(pl.Utf8, strict=False)
     return (
         (
             ~pl.col("date").is_in(UNKNOWN_DATE_PATTERNS)
-            & (pl.col("Year").is_null() | (pl.col("Year") == UNKNOWN_YEAR_LABEL))
+            & (pl.col("Year").is_null() | (year_text == UNKNOWN_YEAR_LABEL))
         )
         | (
             ~pl.col("date").is_in(UNKNOWN_DATE_PATTERNS)
@@ -118,11 +123,11 @@ def _date_invalid_expr() -> pl.Expr:
         )
         | (
             pl.col("Month").is_not_null()
-            & (pl.col("Month") != UNKNOWN_MONTH_LABEL)
+            & (month_text != UNKNOWN_MONTH_LABEL)
             & (
-                pl.col("Month").cast(pl.Int64, strict=False).is_null()
-                | (pl.col("Month").cast(pl.Int64, strict=False) < 1)
-                | (pl.col("Month").cast(pl.Int64, strict=False) > 12)
+                month_text.cast(pl.Int64, strict=False).is_null()
+                | (month_text.cast(pl.Int64, strict=False) < 1)
+                | (month_text.cast(pl.Int64, strict=False) > 12)
             )
         )
     )

@@ -1,25 +1,40 @@
-/tests
+# Python artifacts
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Nextflow runtime
 /.nextflow
 /.nxf-home
+.nextflow.log*
+/work
+
+# Local run wrappers
+run.sh
+
+# OS junk
+.DS_Store
+
+# Pipeline run outputs
 /nf_run_rsv_a
+/nf_run_rsv_b
 /nf_test_rsv_a
 /nf_test_rsv_b
 /nf_test_sars_real
-/test_data
-/work
-/RSV_data
-/nf_run_rsv_b
 /nf_test_covid
 /nf_RSVA
 /nf_RSVB
-/src/covid_pipeline/__pycache__
-/src/covid_pipeline/__pycache__
-/src/covid_pipeline/__pycache__
 /nf_chikv
-/Chikv_data
 /old_res
-run.sh
-run.sh
-rsv_test_data/representative_ref_A.fasta
+/results
+
+# Input data (not committed; small tracked fixtures live in tests/fixtures)
+/test_data
+/RSV_data
+/Chikv_data
 /rsv_test_data
-/rsv_test_data
+
+# Plots / notebooks historically kept under tests/
+tests/*.png
+tests/*.Rmd
+tests/.Rhistory

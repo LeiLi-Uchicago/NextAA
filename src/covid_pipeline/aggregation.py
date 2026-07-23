@@ -345,29 +345,30 @@ def aggregate_insertions(
         "inserted_aa": pl.Utf8,
         "inserted_nt": pl.Utf8,
     }
+    empty_support_schema = {
+        "cds": pl.Utf8,
+        "position": pl.Int64,
+        "inserted_aa": pl.Utf8,
+        "supporting_strains": pl.Int64,
+        "in_usage_tables": pl.Utf8,
+    }
+    # Deduplicate across all chunk files before counting. A strain normally lives in
+    # exactly one chunk, but deduplicating globally keeps "supporting_strains" a count
+    # of distinct strains rather than of rows if a strain ever appears twice.
+    events = pl.DataFrame(schema=schema)
     if files:
-        support_counts: pl.DataFrame | None = None
-        total_rows = 0
-        for path in files:
-            frame = pl.read_csv(path, separator="\t", schema_overrides=schema).unique()
-            total_rows += frame.height
-            support_counts = _accumulate_counts(
-                support_counts,
-                frame.group_by(["cds", "position", "inserted_aa"]).agg(pl.len().alias("count")),
-                ["cds", "position", "inserted_aa"],
-            )
+        events = pl.concat(
+            [pl.read_csv(path, separator="\t", schema_overrides=schema) for path in files],
+            how="vertical",
+        ).unique()
+    events = events.sort(["strain", "cds", "position", "inserted_aa"])
+    total_rows = events.height
+
+    if events.height:
         support = (
-            pl.DataFrame(
-                schema={
-                    "cds": pl.Utf8,
-                    "position": pl.Int64,
-                    "inserted_aa": pl.Utf8,
-                    "supporting_strains": pl.Int64,
-                    "in_usage_tables": pl.Utf8,
-                }
-            )
-            if support_counts is None
-            else support_counts.rename({"count": "supporting_strains"}).with_columns(
+            events.group_by(["cds", "position", "inserted_aa"])
+            .agg(pl.len().alias("supporting_strains"))
+            .with_columns(
                 pl.when(pl.col("supporting_strains") >= insertion_support_cutoff)
                 .then(pl.lit("included"))
                 .otherwise(pl.lit("ignored"))
@@ -375,16 +376,7 @@ def aggregate_insertions(
             )
         )
     else:
-        total_rows = 0
-        support = pl.DataFrame(
-            schema={
-                "cds": pl.Utf8,
-                "position": pl.Int64,
-                "inserted_aa": pl.Utf8,
-                "supporting_strains": pl.Int64,
-                "in_usage_tables": pl.Utf8,
-            }
-        )
+        support = pl.DataFrame(schema=empty_support_schema)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as handle:
@@ -400,16 +392,12 @@ def aggregate_insertions(
                 "in_usage_tables",
             ]
         )
-        if files:
-            for path in files:
-                frame = (
-                    pl.read_csv(path, separator="\t", schema_overrides=schema)
-                    .unique()
-                    .join(support, on=["cds", "position", "inserted_aa"], how="left")
-                    .sort(["strain", "cds", "position", "inserted_aa"])
-                )
-                for row in frame.iter_rows():
-                    writer.writerow(row)
+        if events.height:
+            frame = events.join(
+                support, on=["cds", "position", "inserted_aa"], how="left"
+            ).sort(["strain", "cds", "position", "inserted_aa"])
+            for row in frame.iter_rows():
+                writer.writerow(row)
     return {
         "rows_written": total_rows,
         "output_path": str(output_path),

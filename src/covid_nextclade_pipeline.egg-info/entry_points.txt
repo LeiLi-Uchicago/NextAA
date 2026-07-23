@@ -1,2 +1,0 @@
-[console_scripts]
-covid-pipeline = covid_pipeline.cli:main
