@@ -33,6 +33,17 @@ def _build_parser() -> argparse.ArgumentParser:
     prepare.add_argument("--nextclade-version", default="nextclade3")
     prepare.add_argument("--chunk-size", type=int, default=5000)
     prepare.add_argument("--manifest-path", type=Path)
+    prepare.add_argument(
+        "--on-duplicate",
+        choices=["error", "best_sequence", "first"],
+        default="error",
+        help=(
+            "How to handle a sequence name that appears more than once. "
+            "'error' (default) reports how many repeats are identical vs conflicting; "
+            "'best_sequence' keeps the longest, least ambiguous record; "
+            "'first' keeps the first occurrence."
+        ),
+    )
 
     runner = subparsers.add_parser("run-nextclade")
     runner.add_argument("--chunk-fasta", required=True, type=Path)
@@ -103,6 +114,7 @@ def main() -> None:
             group_by=parse_group_by(args.group_by),
             nextclade_version=args.nextclade_version,
             chunk_size=args.chunk_size,
+            on_duplicate=args.on_duplicate,
             manifest_path=args.manifest_path,
         )
     elif args.command == "run-nextclade":

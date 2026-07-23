@@ -87,6 +87,33 @@ RSV G carries an in-frame tandem duplication (RSV-A `ON1`: 72 nt; RSV-B `BA`: 60
 
 During `parse-chunk`, the pipeline detects the duplicated region in the dataset reference (from `DUPLICATION_SPECS` in `virus_config.py`, currently RSV-A/RSV-B G) and canonicalizes the gap: real bases are packed to the ancestral 5′ copy and the deletion is forced onto the 3′ (inserted) copy. Every pre-duplication strain then deletes the **same** columns, so codon/usage tables for G are positionally consistent. This only touches sequences with a duplication-scale deletion in that window; all other sequences and CDSes are unchanged. The window is detected from the reference at run time, so it stays correct across Nextclade dataset/reference updates.
 
+### Duplicate sequence names
+
+A FASTA that repeats a sequence name is rejected by default, because a duplicated
+name makes per-strain counts ambiguous. The error separates the two cases it finds,
+since they need different responses:
+
+```
+RSVA.fasta contains repeated sequence names: 25669 records, 12835 unique.
+  12833 name(s) repeat with identical sequence (safe to collapse): PP_0015Q0Z, ...
+  1 name(s) carry DIFFERENT sequences (needs a decision): PP_001JBJG
+    PP_001JBJG: lengths [1247, 966]
+```
+
+Resolve it with `--on-duplicate` (Nextflow: `--on_duplicate`):
+
+| Policy | Behaviour |
+|---|---|
+| `error` (default) | report and stop |
+| `best_sequence` | keep the longest ungapped record, tie-broken by fewest ambiguities |
+| `first` | keep the first occurrence |
+
+`best_sequence` matches the influenza pipeline's `dedupe_mode`, so both sides of the
+repository resolve duplicates identically. Whenever duplicates are collapsed, a
+`fasta_duplicates.tsv` report lists every affected name, its record lengths and which
+occurrence was kept, so the choice is never silent. `scripts/dedupe_fasta.py` applies
+the same logic standalone if you would rather clean the input first.
+
 ### Terminal incompleteness filtering
 
 Because internal deletions are meaningful (e.g. the in-frame G duplication above), the pipeline does **not** blanket-drop gaps/deletions. Instead, for each sequence × CDS it keeps only the **observed core** — the span between the first and last genuinely-observed residue — and drops any leading/trailing run of gap / `DEL` / `MISSING` / `X` positions. These terminal runs come from incomplete (5′/3′-truncated) sequences, so this removes them from the usage tables while preserving internal deletions. Usage counts are per-position, so the strain count naturally shrinks toward gene ends where fewer sequences have coverage.

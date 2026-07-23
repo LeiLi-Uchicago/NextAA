@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import polars as pl
@@ -93,17 +94,149 @@ def parse_fasta_records(fasta_path: Path) -> list[dict[str, object]]:
     return records
 
 
-def scan_fasta_strains(fasta_path: Path) -> tuple[list[str], int]:
-    strains: list[str] = []
-    seen: set[str] = set()
+AMBIGUOUS_NT = frozenset("NRYKMSWBDHVU")
+GAP_CHARS = frozenset("-.")
+DUPLICATE_POLICIES = ("error", "best_sequence", "first")
+
+
+def ungapped_len(sequence: str) -> int:
+    return sum(1 for base in sequence.upper() if base not in GAP_CHARS)
+
+
+def ambiguous_fraction(sequence: str) -> float:
+    observed = [base for base in sequence.upper() if base not in GAP_CHARS]
+    if not observed:
+        return 1.0
+    return sum(1 for base in observed if base in AMBIGUOUS_NT) / len(observed)
+
+
+def sequence_score(sequence: str) -> tuple[int, float]:
+    """Rank competing records for one strain: longest first, then least ambiguous.
+
+    Matches the influenza pipeline's `best_sequence` rule so both sides of the
+    repository resolve duplicates the same way.
+    """
+    return (ungapped_len(sequence), -ambiguous_fraction(sequence))
+
+
+@dataclass
+class _StrainRecord:
+    count: int
+    first_hash: str
+    conflicting: bool
+    best_index: int
+    best_score: tuple[int, float]
+    lengths: list[int]
+
+
+@dataclass(frozen=True)
+class FastaScan:
+    """Result of scanning a FASTA, including how duplicate names were resolved."""
+
+    strains: list[str]
+    total: int
+    #: strain -> 0-based occurrence index to keep (only for duplicated names)
+    keep_index: dict[str, int]
+    #: strain -> observed sequence lengths, for names appearing more than once
+    identical_duplicates: dict[str, list[int]]
+    conflicting_duplicates: dict[str, list[int]]
+
+    @property
+    def duplicate_count(self) -> int:
+        return len(self.identical_duplicates) + len(self.conflicting_duplicates)
+
+
+def scan_fasta_strains(fasta_path: Path, on_duplicate: str = "error") -> FastaScan:
+    """Scan a FASTA, classifying any repeated sequence name.
+
+    A repeated name is either an *identical* duplicate (the same record written
+    twice, harmless once collapsed) or a *conflicting* one (the same name carrying
+    different sequences, which no policy can resolve silently). Only hashes and
+    scores are retained, so memory stays flat regardless of input size.
+    """
+    if on_duplicate not in DUPLICATE_POLICIES:
+        raise ValueError(
+            f"Unknown duplicate policy '{on_duplicate}'. Expected one of: {', '.join(DUPLICATE_POLICIES)}"
+        )
+
+    records: dict[str, _StrainRecord] = {}
+    order: list[str] = []
     total = 0
-    for strain, _sequence in iter_fasta(fasta_path):
+    for strain, sequence in iter_fasta(fasta_path):
+        digest = sha256_text(sequence)
+        score = sequence_score(sequence)
+        existing = records.get(strain)
+        if existing is None:
+            records[strain] = _StrainRecord(
+                count=1,
+                first_hash=digest,
+                conflicting=False,
+                best_index=0,
+                best_score=score,
+                lengths=[len(sequence)],
+            )
+            order.append(strain)
+        else:
+            if digest != existing.first_hash:
+                existing.conflicting = True
+            if score > existing.best_score:
+                existing.best_score = score
+                existing.best_index = existing.count
+            existing.lengths.append(len(sequence))
+            existing.count += 1
         total += 1
-        if strain in seen:
-            raise ValueError(f"FASTA contains duplicate strain value: {strain}")
-        seen.add(strain)
-        strains.append(strain)
-    return strains, total
+
+    identical = {s: r.lengths for s, r in records.items() if r.count > 1 and not r.conflicting}
+    conflicting = {s: r.lengths for s, r in records.items() if r.conflicting}
+
+    if (identical or conflicting) and on_duplicate == "error":
+        raise ValueError(_duplicate_error_message(fasta_path, total, len(order), identical, conflicting))
+
+    keep_index = {
+        strain: (0 if on_duplicate == "first" else record.best_index)
+        for strain, record in records.items()
+        if record.count > 1
+    }
+    return FastaScan(
+        strains=order,
+        total=total,
+        keep_index=keep_index,
+        identical_duplicates=identical,
+        conflicting_duplicates=conflicting,
+    )
+
+
+def _duplicate_error_message(
+    fasta_path: Path,
+    total: int,
+    unique: int,
+    identical: dict[str, list[int]],
+    conflicting: dict[str, list[int]],
+) -> str:
+    def sample(names: dict[str, list[int]]) -> str:
+        shown = list(names)[:5]
+        more = f", and {len(names) - len(shown)} more" if len(names) > len(shown) else ""
+        return ", ".join(shown) + more
+
+    lines = [
+        f"{fasta_path} contains repeated sequence names: {total} records, {unique} unique.",
+    ]
+    if identical:
+        lines.append(
+            f"  {len(identical)} name(s) repeat with identical sequence (safe to collapse): {sample(identical)}"
+        )
+    if conflicting:
+        lines.append(
+            f"  {len(conflicting)} name(s) carry DIFFERENT sequences (needs a decision): {sample(conflicting)}"
+        )
+        for name in list(conflicting)[:3]:
+            lines.append(f"    {name}: lengths {conflicting[name]}")
+    lines.append(
+        "Re-run with --on-duplicate best_sequence (keep the longest, least ambiguous "
+        "record) or --on-duplicate first, or clean the input with "
+        "scripts/dedupe_fasta.py."
+    )
+    return "\n".join(lines)
 
 
 def _date_invalid_expr() -> pl.Expr:
@@ -231,6 +364,7 @@ def prepare_inputs(
     nextclade_version: str,
     chunk_size: int = 5000,
     manifest_path: Path | None = None,
+    on_duplicate: str = "error",
 ) -> dict[str, object]:
     if chunk_size <= 0:
         raise ValueError("chunk_size must be greater than 0")
@@ -244,7 +378,8 @@ def prepare_inputs(
         group_by=group_by,
     )
     metadata = load_and_validate_metadata(metadata_path, run_config)
-    fasta_strains, total_sequences = scan_fasta_strains(fasta_path)
+    scan = scan_fasta_strains(fasta_path, on_duplicate=on_duplicate)
+    fasta_strains, total_sequences = scan.strains, scan.total
     matched_records, cleaned_metadata, unmatched_records, excluded_metadata = partition_inputs(
         [{"strain": strain} for strain in fasta_strains],
         metadata,
@@ -282,8 +417,20 @@ def prepare_inputs(
     current_new_chunk_count = 0
     created_chunk_ids: list[str] = []
 
+    occurrence_seen: dict[str, int] = {}
+
     try:
         for strain, sequence in iter_fasta(fasta_path):
+            # For a repeated name, keep only the occurrence the scan selected. Skipped
+            # copies are dropped outright rather than written to unmatched, which is
+            # reserved for sequences with no metadata.
+            keep = scan.keep_index.get(strain)
+            if keep is not None:
+                index = occurrence_seen.get(strain, 0)
+                occurrence_seen[strain] = index + 1
+                if index != keep:
+                    continue
+
             if strain in unmatched_strains or strain not in cleaned_strains:
                 unmatched_handle.write(f">{strain}\n")
                 for start in range(0, len(sequence), 80):
@@ -361,6 +508,18 @@ def prepare_inputs(
         "nextclade_version": nextclade_version,
         "created_at": current_timestamp(),
     }
+    duplicates_report_path = output_root / "fasta_duplicates.tsv"
+    if scan.duplicate_count:
+        with duplicates_report_path.open("w", encoding="utf-8", newline="") as handle:
+            handle.write("strain\tkind\tn_records\tlengths\tkept_occurrence\n")
+            for kind, group in (("identical", scan.identical_duplicates), ("conflicting", scan.conflicting_duplicates)):
+                for name, lengths in group.items():
+                    kept = scan.keep_index.get(name, 0)
+                    handle.write(f"{name}\t{kind}\t{len(lengths)}\t{','.join(str(v) for v in lengths)}\t{kept}\n")
+
+    summary["duplicate_names_identical"] = int(len(scan.identical_duplicates))
+    summary["duplicate_names_conflicting"] = int(len(scan.conflicting_duplicates))
+    summary["on_duplicate"] = on_duplicate
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     return {
@@ -380,4 +539,7 @@ def prepare_inputs(
         "created_at": current_timestamp(),
         "chunk_size": chunk_size,
         "new_chunks_created": len(created_chunk_ids),
+        "duplicate_names_identical": len(scan.identical_duplicates),
+        "duplicate_names_conflicting": len(scan.conflicting_duplicates),
+        "duplicates_report_path": str(duplicates_report_path) if scan.duplicate_count else None,
     }

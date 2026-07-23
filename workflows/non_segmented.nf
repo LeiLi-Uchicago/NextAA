@@ -71,7 +71,8 @@ process PREPARE_INPUTS {
       ${datasetVersionArg} \
       ${groupByArg} \
       --nextclade-version '${params.nextclade_version}' \
-      --chunk-size ${params.chunk_size}
+      --chunk-size ${params.chunk_size} \\
+      --on-duplicate '${params.on_duplicate}'
     """
 }
 
