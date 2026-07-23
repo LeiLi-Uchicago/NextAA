@@ -1,218 +1,150 @@
-# NextAA Pipeline (Designed for data downloaded from NextStrain)
+# NextAA
 
-Python pipeline for chunking large FASTA inputs, running Nextclade, parsing chunk outputs, and aggregating amino-acid and codon usage summaries for SARS-CoV-2, RSV-A, and RSV-B.
+NextAA runs [Nextclade](https://clades.nextstrain.org/) on large sets of viral
+sequences and produces per-position amino-acid and codon **usage tables** for
+downstream analysis.
 
-## CLI
+One command handles every pathogen:
 
-Install locally:
+- **Non-segmented viruses** — SARS-CoV-2, RSV-A, RSV-B, Chikungunya
+- **Influenza** (segmented) — H1N1, H3N2, B/Victoria, B/Yamagata, H5Nx
 
-```bash
-python3 -m pip install -e .
-```
+## Requirements
 
-Prepare and run a SARS-CoV-2 dataset with defaults:
+- [Nextflow](https://www.nextflow.io/)
+- `nextclade3` on your `PATH`
+- Python 3.11+ with: `polars` (non-segmented) and `pandas`, `biopython`,
+  `openpyxl`, `xlrd`, `pyarrow` (influenza). A conda environment for the influenza
+  side is provided at `flu/envs/flu_pipeline.yml`.
 
-```bash
-nextclade-usage-pipeline prepare-inputs \
-  --virus sars-cov-2 \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --output-root run_output
-```
+## Quick start
 
-Prepare and run an RSV-A dataset with RSV defaults:
+Pick a pathogen with `--pathogen` and point it at your input.
 
-```bash
-nextclade-usage-pipeline download-dataset \
-  --virus rsv-a \
-  --output-dir run_output/dataset
-
-nextclade-usage-pipeline prepare-inputs \
-  --virus rsv-a \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --group-by subclade \
-  --output-root run_output
-```
-
-Prepare and run a custom Nextclade-supported species with explicit dataset settings:
+**Non-segmented** — a nucleotide FASTA plus a metadata table:
 
 ```bash
-nextclade-usage-pipeline download-dataset \
-  --virus avian-flu \
-  --dataset-name community/avian-flu/example \
-  --output-dir run_output/dataset
-
-nextclade-usage-pipeline prepare-inputs \
-  --virus avian-flu \
-  --dataset-name community/avian-flu/example \
-  --dataset-version 2026-05-05 \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --group-by clade \
-  --output-root run_output
-```
-
-Then run `nextclade-usage-pipeline run-nextclade` and `nextclade-usage-pipeline parse-chunk` for each chunk, followed by:
-
-```bash
-nextclade-usage-pipeline aggregate \
-  --virus rsv-a \
-  --parsed-root run_output/parsed \
-  --run-config-path run_output/run_config.json \
-  --group-by subclade \
-  --output run_output/final_tables
-```
-
-Outputs are written per CDS and per grouping that exists in the metadata for the selected virus. Example outputs:
-
-- `run_output/final_tables/usage_S_by_Nextstrain_clade.tsv`
-- `run_output/final_tables/usage_G_by_subclade.tsv`
-- `run_output/final_tables/usage_F_by_Year_month.tsv`
-- `run_output/final_tables/sequences_with_insertions.tsv`
-- `run_output/codon_validation_report.csv`
-- `run_output/codon_validation_report_summary.csv`
-
-Grouping-specific TSVs now also include `Year` and `Month`, so you can filter clade/genotype outputs by time later without rebuilding the tables.
-
-Low-support insertions are filtered from the usage tables by default using `--insertion-support-cutoff 10`. This does not change the raw `sequences_with_insertions.tsv` output, which still contains all detected insertions.
-
-`sequences_with_insertions.tsv` includes `supporting_strains` and `in_usage_tables` columns so you can see whether each insertion passed the usage-table cutoff.
-
-Codons in usage tables are inferred from Nextclade's aligned nucleotide FASTA and Nextclade translation outputs. The aggregation step also writes codon validation CSV reports for `usage_*_by_Year_month.tsv` tables so gapped, unavailable, ambiguous, or mismatched codons can be quantified.
-
-### RSV G duplication normalization
-
-RSV G carries an in-frame tandem duplication (RSV-A `ON1`: 72 nt; RSV-B `BA`: 60 nt). Strains predating the duplication align to the modern Nextclade reference with a ~72/60 nt deletion, but because the two reference copies have diverged and each strain carries its own substitutions, Nextclade places that deletion in a different column per strain — which smears the "deletion" across positions and breaks per-position analysis of G.
-
-During `parse-chunk`, the pipeline detects the duplicated region in the dataset reference (from `DUPLICATION_SPECS` in `virus_config.py`, currently RSV-A/RSV-B G) and canonicalizes the gap: real bases are packed to the ancestral 5′ copy and the deletion is forced onto the 3′ (inserted) copy. Every pre-duplication strain then deletes the **same** columns, so codon/usage tables for G are positionally consistent. This only touches sequences with a duplication-scale deletion in that window; all other sequences and CDSes are unchanged. The window is detected from the reference at run time, so it stays correct across Nextclade dataset/reference updates.
-
-### Duplicate sequence names
-
-A FASTA that repeats a sequence name is rejected by default, because a duplicated
-name makes per-strain counts ambiguous. The error separates the two cases it finds,
-since they need different responses:
-
-```
-RSVA.fasta contains repeated sequence names: 25669 records, 12835 unique.
-  12833 name(s) repeat with identical sequence (safe to collapse): PP_0015Q0Z, ...
-  1 name(s) carry DIFFERENT sequences (needs a decision): PP_001JBJG
-    PP_001JBJG: lengths [1247, 966]
-```
-
-Resolve it with `--on-duplicate` (Nextflow: `--on_duplicate`):
-
-| Policy | Behaviour |
-|---|---|
-| `error` (default) | report and stop |
-| `best_sequence` | keep the longest ungapped record, tie-broken by fewest ambiguities |
-| `first` | keep the first occurrence |
-
-`best_sequence` matches the influenza pipeline's `dedupe_mode`, so both sides of the
-repository resolve duplicates identically. Whenever duplicates are collapsed, a
-`fasta_duplicates.tsv` report lists every affected name, its record lengths and which
-occurrence was kept, so the choice is never silent. `scripts/dedupe_fasta.py` applies
-the same logic standalone if you would rather clean the input first.
-
-### Terminal incompleteness filtering
-
-Because internal deletions are meaningful (e.g. the in-frame G duplication above), the pipeline does **not** blanket-drop gaps/deletions. Instead, for each sequence × CDS it keeps only the **observed core** — the span between the first and last genuinely-observed residue — and drops any leading/trailing run of gap / `DEL` / `MISSING` / `X` positions. These terminal runs come from incomplete (5′/3′-truncated) sequences, so this removes them from the usage tables while preserving internal deletions. Usage counts are per-position, so the strain count naturally shrinks toward gene ends where fewer sequences have coverage.
-
-Optionally, `--min-cds-coverage <fraction>` (off by default) drops an entire CDS for a strain when Nextclade's `cdsCoverage` for that CDS is below the threshold — useful for excluding barely-covered genes that would otherwise contribute a sliver of low-confidence positions. In Nextflow, set `--min_cds_coverage`.
-
-For long chunk parses, enable progress logging:
-
-```bash
-nextclade-usage-pipeline parse-chunk \
-  --virus sars-cov-2 \
-  --aligned-fasta run_output/nextclade/chunk_000001/aligned.fasta \
-  --ndjson run_output/nextclade/chunk_000001/results.ndjson \
-  --translations-dir run_output/nextclade/chunk_000001/translations \
-  --metadata test_data/metadata.tsv \
-  --dataset-path run_output/dataset \
-  --run-config-path run_output/run_config.json \
-  --output-parquet run_output/parsed/chunk_000001.parquet \
-  --chunk-id chunk_000001 \
-  --verbose \
-  --progress-every 50
-```
-
-`prepare-inputs` writes `run_config.json`, which records the resolved grouping columns for the run. `parse-chunk` and `aggregate` should use that file when available.
-You can override the default grouping columns with `--group-by col1,col2`.
-
-## Nextflow — unified entrypoint
-
-One pipeline, one entrypoint, one registry. `--pathogen` selects everything:
-
-```bash
-# Non-segmented (SARS-CoV-2, RSV-A/B): FASTA + metadata
 nextflow run main.nf --pathogen rsv-a \
-  --fasta seqs.fasta --metadata meta.tsv --group_by clade
+  --fasta   sequences.fasta \
+  --metadata metadata.tsv \
+  --group_by clade
+```
 
-# Segmented (influenza): a GISAID-format input directory
+**Influenza** — one folder of GISAID downloads:
+
+```bash
 nextflow run main.nf --pathogen h1n1 --input_dir /path/to/H1N1
 ```
 
-| Pathogen | Pipeline | Required input |
+Results are written to `results/<pathogen>/`. Add `--outdir <dir>` to change that.
+
+## Pathogens and inputs
+
+| `--pathogen` | Type | You provide |
 |---|---|---|
-| `sars-cov-2`, `rsv-a`, `rsv-b`, `chikv` | non-segmented | `--fasta`, `--metadata` |
-| `h1n1`, `h3n2`, `b-vic`, `b-yam`, `h5nx` | segmented (influenza) | `--input_dir` |
+| `sars-cov-2`, `rsv-a`, `rsv-b`, `chikv` | non-segmented | `--fasta` + `--metadata` |
+| `h1n1`, `h3n2`, `b-vic`, `b-yam`, `h5nx` | influenza | `--input_dir` |
 
-Influenza `--input_dir` is a GISAID download directory holding `*-NT.fasta` (headers
-`Isolate_Name|Isolate_Id|gene`) and the `.xls`/`.xlsx` metadata.
+**Non-segmented inputs**
 
-Outputs are namespaced per pathogen under `results/<pathogen>/`, so runs can never
-collide. Override with `--outdir`.
+- `--fasta`: nucleotide FASTA. Each sequence name must be unique and must match an
+  identifier in the metadata.
+- `--metadata`: a **tab-separated** file with an identifier column (`accession` or
+  `strain`), a `date` column, and any grouping columns you want to summarise by
+  (e.g. `clade`). Partial or unknown dates are kept, not dropped.
+- `--group_by clade` (optional): also break the tables down by this column. Pass a
+  comma-separated list for several (e.g. `--group_by clade,Country`).
 
-### How pathogens stay independent
+**Influenza inputs**
 
-`main.nf` only validates input and dispatches to one of two sub-workflows
-(`workflows/non_segmented.nf`, `workflows/segmented.nf`). Everything pathogen-specific
-is **data** in the `pathogens` registry in `nextflow.config` — datasets, subtype, clade
-columns, and per-pathogen switches such as H1N1's pdm09/seasonal lineage split. There
-are no pathogen conditionals in the workflows, and the two sub-workflows read disjoint
-parameter sets. `tests/test_config_isolation.py` enforces both properties, and the
-golden tests (`tests/test_goldens.py`) fail if any pathogen's output changes.
+`--input_dir` is a GISAID download folder containing the nucleotide FASTA files
+(headers `Isolate_Name|Isolate_Id|gene`) and the `.xls`/`.xlsx` metadata. Datasets,
+clade columns and subtype handling are built in — you only supply the folder.
 
-To add a pathogen, add a registry entry. To change what a pathogen is, edit its entry.
+## Running everything at once
 
-The influenza implementation (scripts, references, conda envs) lives under `flu/`,
-merged from FLUAA with its history preserved. See `MERGE_PLAN.md`.
-
-Back-compat: the old FLUAA profiles still work and simply select the pathogen —
-`nextflow run main.nf -profile H1N1 --input_dir ...`.
-
-### Other options
-
-Use an existing Nextclade dataset instead of downloading:
+`run_all.sh` runs every pathogen (or a subset) with your paths in one place:
 
 ```bash
-nextflow run main.nf --pathogen rsv-a \
-  --fasta seqs.fasta --metadata meta.tsv --dataset_path run_output/dataset
+./run_all.sh                 # everything
+./run_all.sh rsv-a h1n1      # just these
 ```
 
-Run every species at once with `./run_all.sh` (or `./run_all.sh rsv-a h1n1` for a
-subset); it documents the input layout each pathogen expects.
-
-Precedence is **params default < registry entry < CLI flag**, so a one-off override
-works without editing the registry:
+Edit the paths near the top of the script, or override them per run:
 
 ```bash
-nextflow run main.nf --pathogen chikv --dataset_version 2026-05-01 \
-  --fasta Chikv_data/sequences.fasta --metadata Chikv_data/metadata.tsv
+RSV_DIR=/data/rsv OUT_ROOT=/data/results ./run_all.sh rsv-a rsv-b
 ```
 
-LSF: add `-profile lsf`.
+## Outputs
 
-Main outputs (non-segmented), under `results/<pathogen>/`:
+Everything for a run lands under `results/<pathogen>/`.
 
-- `output_tables/usage_*_by_*.tsv`
-- `sequences_with_insertions.tsv`
-- `codon_validation_report.csv`, `codon_validation_report_summary.csv`
-- `manifest.parquet`, `run_config.json`, `nextclade/`, `parsed/`
+**Non-segmented**
 
-Main outputs (influenza), under `results/<pathogen>/`:
+- `output_tables/usage_<gene>_by_<group>.tsv` — the usage tables (also split by
+  `Year`/`Month`)
+- `sequences_with_insertions.tsv` — detected insertions
+- `codon_validation_report.csv` (+ summary) — quality report for the codon calls
 
-- `count/<protein>/aa_usage_by_*.csv`
-- `count/insertions/*.csv`
-- `metadata_merged_annotated.csv`, `codon_validation_report*.csv`
+**Influenza**
+
+- `count/<protein>/aa_usage_by_*.csv` — the usage tables
+- `count/insertions/*.csv` — insertions
+- `metadata_merged_annotated.csv` — metadata with clade calls added
+- `codon_validation_report*.csv`
+
+## Handling duplicate sequences
+
+If a FASTA repeats a sequence name the run stops and tells you whether the copies
+are identical (safe to merge) or actually different (a real conflict), for example:
+
+```
+RSVA.fasta contains repeated sequence names: 25669 records, 12835 unique.
+  12833 name(s) repeat with identical sequence (safe to collapse)
+  1 name(s) carry DIFFERENT sequences (needs a decision): PP_001JBJG
+```
+
+Choose how to resolve it with `--on_duplicate`:
+
+| Value | What it does |
+|---|---|
+| `error` (default) | stop and report |
+| `best_sequence` | keep the longest, least ambiguous copy of each name |
+| `first` | keep the first copy of each name |
+
+When copies are merged, `fasta_duplicates.tsv` records exactly what was kept.
+
+## Useful options
+
+| Option | Purpose |
+|---|---|
+| `--outdir <dir>` | change where results go |
+| `--group_by <cols>` | summarise usage by one or more metadata columns |
+| `--dataset_path <dir>` | use a Nextclade dataset you already downloaded |
+| `--on_duplicate <policy>` | see above |
+| `-profile lsf` | run on an LSF cluster |
+
+## Adding another virus
+
+Pathogens are defined in one place — the `pathogens` registry in
+`nextflow.config`. Copy an existing entry, give it a name, dataset and grouping
+columns, and it becomes available as `--pathogen <name>`. No other files change.
+
+For a one-off virus you don't want to add permanently, reuse a non-segmented entry
+and override the dataset on the command line:
+
+```bash
+nextflow run main.nf --pathogen sars-cov-2 \
+  --virus my-virus --dataset_name community/example/dataset \
+  --fasta seqs.fasta --metadata meta.tsv --outdir results/my-virus
+```
+
+## More detail
+
+- The influenza pipeline lives under `flu/` (merged from FLUAA).
+- `MERGE_PLAN.md` documents how the two pipelines fit together and how each
+  pathogen is kept independent.
+- A lower-level Python CLI (`prepare-inputs`, `run-nextclade`, `parse-chunk`,
+  `aggregate`) exists for running individual steps by hand; the Nextflow entrypoint
+  above wraps all of it.
