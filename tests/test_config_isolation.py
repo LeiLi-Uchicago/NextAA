@@ -1,14 +1,13 @@
-"""Guard against the two pipelines' Nextflow params colliding.
+"""Structural guarantees that one pathogen cannot affect another.
 
-Phase 1 of the FLUAA merge keeps NextAA and FLUAA side by side, each with its own
-nextflow.config. Nextflow loads the config in the *launch directory* as well as the
-one in the project directory, so launching a flu run from the repo root would let
-NextAA's params override FLUAA's (outdir, pipeline_cmd, ...). The documented
-invocation therefore uses `-C flu/nextflow.config`, which loads only that file.
+After the unified-entrypoint phase there is a single nextflow.config holding a
+pathogen registry, and two sub-workflows. The isolation rule is that pathogen-specific
+behaviour is registry *data*, and that the two pipeline classes do not share the
+parameters they read. These tests fail if that erodes.
 
-These tests make the remaining risk visible: if someone adds a param to one config
-whose name already exists in the other, the collision is flagged here rather than
-silently changing a run.
+(The earlier version of this file guarded against NextAA's and FLUAA's separate
+configs shadowing each other via the launch directory. That footgun is gone: there is
+now only one config.)
 """
 from __future__ import annotations
 
@@ -16,49 +15,64 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+CONFIG = REPO_ROOT / "nextflow.config"
+MAIN = REPO_ROOT / "main.nf"
+NON_SEGMENTED = REPO_ROOT / "workflows" / "non_segmented.nf"
+SEGMENTED = REPO_ROOT / "workflows" / "segmented.nf"
 
-# `outdir` is the one known, intentional overlap: both pipelines have an output root.
-# It is safe only because flu is launched with `-C flu/nextflow.config`.
-KNOWN_OVERLAP = {"outdir"}
-
-
-def _top_level_params(config_text: str) -> set[str]:
-    """Param names declared in the top-level `params { ... }` block of a config."""
-    match = re.search(r"\bparams\s*\{", config_text)
-    if not match:
-        return set()
-    index = match.end()
-    depth = 1
-    start = index
-    while index < len(config_text) and depth:
-        if config_text[index] == "{":
-            depth += 1
-        elif config_text[index] == "}":
-            depth -= 1
-        index += 1
-    body = config_text[start : index - 1]
-    body = re.sub(r"//.*", "", body)
-    return set(re.findall(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=", body, flags=re.MULTILINE))
+VALID_PIPELINE_CLASSES = {"non_segmented", "segmented"}
+# Both pipelines legitimately write under one output root; it is namespaced per
+# pathogen (results/<pathogen>) so runs still cannot collide.
+SHARED_PARAMS = {"outdir"}
 
 
-def test_pipeline_param_namespaces_do_not_collide() -> None:
-    nextaa = _top_level_params((REPO_ROOT / "nextflow.config").read_text(encoding="utf-8"))
-    flu = _top_level_params((REPO_ROOT / "flu" / "nextflow.config").read_text(encoding="utf-8"))
-
-    assert nextaa, "failed to parse NextAA params block"
-    assert flu, "failed to parse FLUAA params block"
-
-    collisions = (nextaa & flu) - KNOWN_OVERLAP
-    assert not collisions, (
-        f"new Nextflow param name(s) declared in both pipelines: {sorted(collisions)}. "
-        "Rename one side or namespace it; colliding params let one pathogen's "
-        "configuration change another's run."
-    )
+def _params_used(path: Path) -> set[str]:
+    return set(re.findall(r"params\.([A-Za-z_][A-Za-z0-9_]*)", path.read_text(encoding="utf-8")))
 
 
-def test_flu_config_still_defines_its_own_outdir() -> None:
-    """The -C invocation is only safe while flu owns its outdir default."""
-    flu_config = (REPO_ROOT / "flu" / "nextflow.config").read_text(encoding="utf-8")
-    assert re.search(r"^\s*outdir\s*=", flu_config, flags=re.MULTILINE), (
-        "flu/nextflow.config no longer sets outdir; a flu run would inherit NextAA's"
+def _registry_entries() -> dict[str, str]:
+    """Map pathogen key -> declared pipeline class, parsed from the registry block."""
+    text = CONFIG.read_text(encoding="utf-8")
+    return dict(re.findall(r"'([A-Za-z0-9._-]+)'\s*:\s*\[\s*\n\s*pipeline:\s*'(\w+)'", text))
+
+
+def test_single_nextflow_config() -> None:
+    """A second config would be loaded from the launch dir and could shadow params."""
+    configs = [
+        p
+        for p in REPO_ROOT.rglob("nextflow.config")
+        if ".nxf-home" not in p.parts and not any(part.startswith("work") for part in p.parts)
+    ]
+    assert configs == [CONFIG], f"expected exactly one nextflow.config, found: {configs}"
+
+
+def test_registry_declares_valid_pipeline_classes() -> None:
+    entries = _registry_entries()
+    assert entries, "failed to parse the pathogen registry"
+    bad = {k: v for k, v in entries.items() if v not in VALID_PIPELINE_CLASSES}
+    assert not bad, f"registry entries with an unknown pipeline class: {bad}"
+
+
+def test_registry_covers_both_pipeline_classes() -> None:
+    """Both dispatch branches stay exercised, so neither silently rots."""
+    assert set(_registry_entries().values()) == VALID_PIPELINE_CLASSES
+
+
+def test_main_dispatches_every_pipeline_class() -> None:
+    main_text = MAIN.read_text(encoding="utf-8")
+    for pipeline_class in VALID_PIPELINE_CLASSES:
+        assert pipeline_class in main_text, f"main.nf does not handle '{pipeline_class}'"
+
+
+def test_pipeline_classes_read_disjoint_params() -> None:
+    """The core isolation property: neither workflow reads the other's parameters.
+
+    If a flu param appears in the non-segmented workflow (or vice versa), changing it
+    for one pathogen could change a run of another.
+    """
+    overlap = (_params_used(NON_SEGMENTED) & _params_used(SEGMENTED)) - SHARED_PARAMS
+    assert not overlap, (
+        f"the two pipeline workflows now both read: {sorted(overlap)}. "
+        "Shared parameters couple the pathogens; give each its own or add a "
+        "deliberate exception to SHARED_PARAMS."
     )

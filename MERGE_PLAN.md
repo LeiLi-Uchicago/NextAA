@@ -128,14 +128,42 @@ configs. Phase 2's unified entrypoint removes the footgun structurally.
 
 **Acceptance met:** both pipelines reproduce their goldens from the merged repo.
 
-### Phase 2 — Single entrypoint
+### Phase 2 — Single entrypoint — **DONE**
 
-- `main.nf` dispatches on the registry to a `segmented` or `non_segmented` sub-workflow.
-- `--pathogen rsv-a | sars-cov-2 | h1n1 | h3n2 | b-vic | b-yam | h5nx`.
-- Namespace all outputs under `results/<pathogen>/`.
-- Merge `nextflow.config` params; keep flu profiles as thin aliases for back-compat.
+- One `main.nf` that only validates and dispatches, plus
+  `workflows/non_segmented.nf` and `workflows/segmented.nf` (moved with `git mv`).
+- `--pathogen sars-cov-2 | rsv-a | rsv-b | h1n1 | h3n2 | b-vic | b-yam | h5nx`.
+- **Pathogen registry** in `nextflow.config` (`params.pathogens`) is the single source
+  of truth: datasets, subtype, clade columns, and per-pathogen switches like H1N1's
+  pdm09/seasonal split are *data*, not workflow conditionals.
+- Outputs namespaced under `results/<pathogen>/`.
+- One `nextflow.config`: `flu/nextflow.config` was absorbed, which **removes the
+  Phase-1 `-C` footgun structurally** — there is no second config left to shadow.
+- Flu re-rooted: `workflows/segmented.nf` resolves `${projectDir}/flu/...` for all 19
+  script/asset/PYTHONPATH references, so the implementation stays in `flu/`.
+- Old FLUAA profiles kept as back-compat aliases that only select the pathogen.
 
-**Acceptance:** goldens still reproduce, now via the unified entrypoint.
+**Verified at runtime, not just compiled:**
+- `-stub-run` exercises the whole flu workflow for all five subtypes.
+- H1N1-only artifacts (`h1n1_lineage.csv`, `H1N1pdm09/`, `H1N1seasonal/`) appear for
+  `h1n1` and for **no other subtype** — pathogen isolation demonstrated at runtime.
+- A real `--pathogen rsv-a` run reproduces the RSV G duplication result exactly
+  (25 DEL positions starting at `G:284`).
+- Validation is pathogen-scoped: `--pathogen rsv-a` alone reports `requires --fasta`,
+  never a flu input.
+- Both selection paths work: `--pathogen h1n1` and `-profile H1N1`.
+
+**Gotcha found and fixed:** the registry-resolution block must sit *after* the
+`profiles` block in `nextflow.config`. Placed before it, a pathogen selected via
+`-profile H1N1` was invisible to the resolver and the run died with "no valid
+'pipeline'". A comment in the config keeps it there.
+
+`tests/test_config_isolation.py` was rewritten for the new structure: exactly one
+`nextflow.config`, every registry entry declares a valid pipeline class, both classes
+stay covered and dispatched, and **the two sub-workflows read disjoint parameter sets**
+(only `outdir` is shared).
+
+**Acceptance met:** 41 tests pass; goldens reproduce for all three pathogens.
 
 ### Phase 3 — Extract shared core (incremental, test-guarded)
 

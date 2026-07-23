@@ -113,88 +113,76 @@ nextclade-usage-pipeline parse-chunk \
 `prepare-inputs` writes `run_config.json`, which records the resolved grouping columns for the run. `parse-chunk` and `aggregate` should use that file when available.
 You can override the default grouping columns with `--group-by col1,col2`.
 
-## Influenza (FLUAA) — `flu/`
+## Nextflow — unified entrypoint
 
-The FLUAA influenza pipeline lives under `flu/` (merged with its history preserved).
-During this phase of the merge the two pipelines share **no code**: NextAA handles
-non-segmented viruses (SARS-CoV-2, RSV-A/B), `flu/` handles segmented influenza
-(H1N1, H3N2, B_VIC, B_YAM, H5NX). See `MERGE_PLAN.md`.
-
-Run a flu subtype with **`-C flu/nextflow.config`**:
+One pipeline, one entrypoint, one registry. `--pathogen` selects everything:
 
 ```bash
-nextflow -C flu/nextflow.config run flu/main.nf -profile H1N1
+# Non-segmented (SARS-CoV-2, RSV-A/B): FASTA + metadata
+nextflow run main.nf --pathogen rsv-a \
+  --fasta seqs.fasta --metadata meta.tsv --group_by clade
+
+# Segmented (influenza): a GISAID-format input directory
+nextflow run main.nf --pathogen h1n1 --input_dir /path/to/H1N1
 ```
 
-The `-C` is required, not cosmetic. Nextflow loads the config in the launch directory
-as well as the project one, so launching `flu/main.nf` from the repo root without it
-lets NextAA's params override FLUAA's — `outdir` becomes `nf_run` instead of
-`results/H1N1`, and `pipeline_cmd` points at a path that does not exist. `-C` loads
-only the named config. `tests/test_config_isolation.py` guards against new param
-collisions between the two pipelines. The unified `--pathogen` entrypoint in the next
-phase removes this footgun.
+| Pathogen | Pipeline | Required input |
+|---|---|---|
+| `sars-cov-2`, `rsv-a`, `rsv-b` | non-segmented | `--fasta`, `--metadata` |
+| `h1n1`, `h3n2`, `b-vic`, `b-yam`, `h5nx` | segmented (influenza) | `--input_dir` |
 
-## Nextflow
+Outputs are namespaced per pathogen under `results/<pathogen>/`, so runs can never
+collide. Override with `--outdir`.
 
-The repository includes a Nextflow workflow that automates dataset download, chunk preparation, per-chunk Nextclade runs, parsing, and final aggregation.
+### How pathogens stay independent
 
-By default, the workflow runs the pipeline directly from source with `PYTHONPATH=${projectDir}/src python -m covid_pipeline.cli`; the Python runner still invokes the configured `nextclade3` binary for Nextclade itself.
+`main.nf` only validates input and dispatches to one of two sub-workflows
+(`workflows/non_segmented.nf`, `workflows/segmented.nf`). Everything pathogen-specific
+is **data** in the `pathogens` registry in `nextflow.config` — datasets, subtype, clade
+columns, and per-pathogen switches such as H1N1's pdm09/seasonal lineage split. There
+are no pathogen conditionals in the workflows, and the two sub-workflows read disjoint
+parameter sets. `tests/test_config_isolation.py` enforces both properties, and the
+golden tests (`tests/test_goldens.py`) fail if any pathogen's output changes.
 
-Local run with SARS-CoV-2 defaults:
+To add a pathogen, add a registry entry. To change what a pathogen is, edit its entry.
+
+The influenza implementation (scripts, references, conda envs) lives under `flu/`,
+merged from FLUAA with its history preserved. See `MERGE_PLAN.md`.
+
+Back-compat: the old FLUAA profiles still work and simply select the pathogen —
+`nextflow run main.nf -profile H1N1 --input_dir ...`.
+
+### Other options
+
+Use an existing Nextclade dataset instead of downloading:
 
 ```bash
-NXF_HOME=.nxf-home nextflow run main.nf \
-  --virus sars-cov-2 \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --outdir nf_run
+nextflow run main.nf --pathogen rsv-a \
+  --fasta seqs.fasta --metadata meta.tsv --dataset_path run_output/dataset
 ```
 
-Local run with RSV-B defaults:
+A custom Nextclade-supported species (non-segmented) still works without a registry
+entry by passing the virus and dataset explicitly:
 
 ```bash
-NXF_HOME=.nxf-home nextflow run main.nf \
-  --virus rsv-b \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --insertion_support_cutoff 10 \
-  --outdir nf_run
-```
-
-Local run with a custom Nextclade-supported species (Chikungunya):
-
-```bash
-NXF_HOME=.nxf-home nextflow run main.nf \
-  --virus chikv \
-  --dataset_name community/v-gen-lab/chikV/genotypes \
+nextflow run main.nf --pathogen sars-cov-2 \
+  --virus chikv --dataset_name community/v-gen-lab/chikV/genotypes \
   --dataset_version 2026-04-14 \
-  --fasta Chikv_data/sequences.fasta \
-  --metadata Chikv_data/metadata.tsv \
-  --group_by clade \
-  --outdir nf_chikv
+  --fasta Chikv_data/sequences.fasta --metadata Chikv_data/metadata.tsv \
+  --group_by clade --outdir results/chikv
 ```
 
-Use an existing nextclade reference dataset instead of downloading:
+LSF: add `-profile lsf`.
 
-```bash
-NXF_HOME=.nxf-home nextflow run main.nf \
-  --virus rsv-a \
-  --fasta test_data/sequences.fasta \
-  --metadata test_data/metadata.tsv \
-  --dataset_path run_output/dataset \
-  --outdir nf_run
-```
+Main outputs (non-segmented), under `results/<pathogen>/`:
 
+- `output_tables/usage_*_by_*.tsv`
+- `sequences_with_insertions.tsv`
+- `codon_validation_report.csv`, `codon_validation_report_summary.csv`
+- `manifest.parquet`, `run_config.json`, `nextclade/`, `parsed/`
 
-Main outputs:
+Main outputs (influenza), under `results/<pathogen>/`:
 
-- `nf_run/dataset/`
-- `nf_run/manifest.parquet`
-- `nf_run/run_config.json`
-- `nf_run/chunks/`
-- `nf_run/nextclade/`
-- `nf_run/parsed/`
-- `nf_run/usage_*_by_*.tsv`
-- `nf_run/sequences_with_insertions.tsv`
-- `nf_run/codon_validation_report.csv`
-- `nf_run/codon_validation_report_summary.csv`
+- `count/<protein>/aa_usage_by_*.csv`
+- `count/insertions/*.csv`
+- `metadata_merged_annotated.csv`, `codon_validation_report*.csv`

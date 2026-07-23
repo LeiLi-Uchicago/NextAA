@@ -1,15 +1,7 @@
-#!/usr/bin/env nextflow
+// Segmented-genome pipeline (influenza). Implementation lives in flu/.
+// Parameter validation and pathogen selection happen in the root main.nf.
 
 import groovy.json.JsonOutput
-
-nextflow.enable.dsl = 2
-
-def requiredParams = ['subtype', 'input_dir', 'datasets']
-requiredParams.each { key ->
-  if (!params.containsKey(key) || params[key] == null) {
-    error "Missing params.${key}. Run with one of: -profile H1N1, H3N2, B_VIC, B_YAM, H5NX"
-  }
-}
 
 process PREPARE_INPUTS {
   tag "${subtype}"
@@ -28,8 +20,8 @@ process PREPARE_INPUTS {
   script:
   def maxOpt = params.max_records_test as Integer
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/prepare_inputs.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/prepare_inputs.py \\
     --input-dir '${input_dir}' \\
     --outdir prepared \\
     --subtype '${subtype}' \\
@@ -109,8 +101,8 @@ process STANDARDIZE_SEASONAL_HA_GAPS {
 
   script:
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/standardize_gap_position.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/standardize_gap_position.py \\
     --input '${seasonal_ha_translations}' \\
     --output standardized_HA.fasta \\
     --protein HA \\
@@ -174,8 +166,8 @@ process SPLIT_BY_LINEAGE {
   script:
   def fastas = gene_fastas.collect { "'${it}'" }.join(' ')
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/split_by_lineage.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/split_by_lineage.py \\
     --metadata '${metadata}' \\
     --lineage-csv '${lineage_csv}' \\
     --gene-fastas ${fastas} \\
@@ -208,7 +200,7 @@ process CLASSIFY_H1N1_LINEAGE {
 
   script:
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
   mkdir -p classify
 
   run_ha() {
@@ -231,7 +223,7 @@ process CLASSIFY_H1N1_LINEAGE {
   run_ha '${pdm_ha_dataset}' classify/pdm_ha.tsv
   run_ha '${seasonal_ha_dataset}' classify/seasonal_ha.tsv
 
-  ${params.python_cmd} ${projectDir}/scripts/classify_h1n1_lineage.py \\
+  ${params.python_cmd} ${projectDir}/flu/scripts/classify_h1n1_lineage.py \\
     --pdm-tsv classify/pdm_ha.tsv \\
     --seasonal-tsv classify/seasonal_ha.tsv \\
     --metadata '${metadata}' \\
@@ -268,8 +260,8 @@ process BUILD_NEXTCLADE_MANIFEST {
   def h5NaJson = JsonOutput.toJson(params.h5_na_nextclade_datasets ?: [:])
   def splitFlag = params.h1n1_split_lineage ? "--h1n1-split-lineage" : ""
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/build_nextclade_manifest.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/build_nextclade_manifest.py \\
     --metadata '${metadata}' \\
     --gene-fastas ${fastas} \\
     --outdir . \\
@@ -308,8 +300,8 @@ process ANNOTATE_METADATA {
   script:
   def dirs = nextclade_dirs.collect { "'${it}'" }.join(' ')
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/annotate_metadata.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/annotate_metadata.py \\
     --metadata '${metadata}' \\
     --subtype '${params.subtype}' \\
     --out metadata_merged_annotated.csv \\
@@ -342,9 +334,9 @@ process GENERATE_COUNTS {
   def clades = (params.clade_columns ?: []).join(',')
   def h5NaFallback = params.h5_na_fallback ? "--h5-na-fallback" : ""
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
   echo 'count_code_version: nextclade_aligned_nt_only_merge_groups_v8' >&2
-  ${params.python_cmd} ${projectDir}/scripts/generate_counts.py \\
+  ${params.python_cmd} ${projectDir}/flu/scripts/generate_counts.py \\
     --metadata '${annotated_metadata}' \\
     --nextclade-dirs ${dirs} \\
     --gene-fastas ${fastas} \\
@@ -380,8 +372,8 @@ process ORGANIZE_BY_LINEAGE {
 
   script:
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/organize_by_lineage.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/organize_by_lineage.py \\
     --metadata '${metadata}' \\
     --lineage-csv '${lineage_csv}' \\
     --count-dir '${count_dir}' \\
@@ -412,8 +404,8 @@ process VALIDATE_CODONS {
 
   script:
   """
-  export PYTHONPATH='${projectDir}':\${PYTHONPATH:-}
-  ${params.python_cmd} ${projectDir}/scripts/validate_codon_usage.py \\
+  export PYTHONPATH='${projectDir}/flu':\${PYTHONPATH:-}
+  ${params.python_cmd} ${projectDir}/flu/scripts/validate_codon_usage.py \\
     --count-root '${count_dir}' \\
     --out codon_validation_report.csv
   """
@@ -426,7 +418,7 @@ process VALIDATE_CODONS {
   """
 }
 
-workflow {
+workflow SEGMENTED {
   prepared = PREPARE_INPUTS(params.subtype, params.input_dir)
 
   prepared_gene_fastas = prepared.gene_fastas.collect()
@@ -441,7 +433,7 @@ workflow {
       params.h1n1_seasonal_datasets.HA
     ).lineage
   } else {
-    lineage_csv = file("${projectDir}/assets/no_lineage.csv")
+    lineage_csv = file("${projectDir}/flu/assets/no_lineage.csv")
   }
 
   manifest = BUILD_NEXTCLADE_MANIFEST(prepared.metadata, prepared_gene_fastas, lineage_csv)
