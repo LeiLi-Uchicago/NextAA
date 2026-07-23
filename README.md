@@ -1,3 +1,5 @@
+<img width="2816" height="1536" alt="nextaa" src="https://github.com/user-attachments/assets/b405deed-1746-45af-8f35-31eed2a04d08" />
+
 # NextAA
 
 NextAA runs [Nextclade](https://clades.nextstrain.org/) on large sets of viral
