@@ -11,13 +11,30 @@ One command handles every pathogen:
 - **Non-segmented viruses** — SARS-CoV-2, RSV-A, RSV-B, Chikungunya
 - **Influenza** (segmented) — H1N1, H3N2, B/Victoria, B/Yamagata, H5Nx
 
-## Requirements
+## Installation
 
-- [Nextflow](https://www.nextflow.io/)
-- `nextclade3` on your `PATH`
-- Python 3.11+ with: `polars` (non-segmented) and `pandas`, `biopython`,
-  `openpyxl`, `xlrd`, `pyarrow` (influenza). A conda environment for the influenza
-  side is provided at `flu/envs/flu_pipeline.yml`.
+Install [Nextflow](https://www.nextflow.io/) separately and make sure it is on your
+`PATH`. From the repository root, create and activate the Conda environment for
+both workflows:
+
+```bash
+conda env create -f environment.yml
+conda activate nextaa
+nextflow -version
+nextclade3 --version
+```
+
+The activated environment provides Python, the runtime libraries, and Nextclade
+v3. For influenza runs that use Nextflow-managed Conda environments, add
+`-with-conda`. The influenza processes use the same root `environment.yml` by
+default.
+
+To install the Python CLI and run the full test suite from the repository root:
+
+```bash
+python -m pip install -e '.[dev]'
+python -m pytest
+```
 
 ## Quick start
 

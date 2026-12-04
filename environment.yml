@@ -1,14 +1,14 @@
-name: fluaa
+name: nextaa
 channels:
   - conda-forge
   - bioconda
 dependencies:
   - python>=3.11
+  - pip
+  - polars>=1.8.0
   - pandas
   - xlrd
   - openpyxl
   - biopython
   - pyarrow
-  - nextclade>=3
-  - pytest
-
+  - nextclade>=3,<4

@@ -39,85 +39,57 @@ The metadata file must contain a unique isolate identifier column. By default th
 
 Dates may be complete or partial. The pipeline derives `Year` and `Month` from the metadata date column. Year-only and messy partial dates (e.g. `2009`, `2009.0`, `2009-XX-XX`, `2009 (Month unknown)`) are kept — the year is retained and the month is reported as `Unknown` rather than dropping the record. When the collection date is missing but the strain name ends in a plausible year (e.g. `A/USSR/90/1977`), that year is used; a trailing isolate number that is not a plausible year (e.g. `A/Penarth/6684`) is not mistaken for one.
 
-## Requirements
+## Installation
 
-The pipeline expects:
-
-- Nextflow
-- Python 3.11 or newer
-- `nextclade3` on `PATH`, or available through the included conda environment
-- Python packages listed in `requirements.txt`
-
-Python dependencies:
-
-```text
-pandas
-xlrd
-openpyxl
-biopython
-pyarrow
-pytest
-```
-
-A conda environment is provided at:
-
-```text
-envs/flu_pipeline.yml
-```
-
-The default command names are configured in `nextflow.config`:
+Follow the [root installation instructions](../README.md#installation) to create
+and activate the shared `nextaa` environment. Run the examples below from the
+repository root.
 
 | Parameter | Default |
 |---|---|
 | `--python_cmd` | `python` |
 | `--nextclade_cmd` | `nextclade3` |
-| `--python_env` | `envs/flu_pipeline.yml` |
-| `--nextclade_env` | `envs/flu_pipeline.yml` |
+| `--python_env` | Root `environment.yml` |
+| `--nextclade_env` | Root `environment.yml` |
 
-If your environment uses `python3` instead of `python`, run with:
-
-```bash
-nextflow run main.nf -profile H1N1 --python_cmd python3
-```
+The environment path parameters apply when using `-with-conda`.
 
 ## Quick Start
 
-Run one subtype with the default local input/output paths:
+Run one subtype with your input directory:
 
 ```bash
-nextflow run main.nf -profile H1N1
+nextflow run main.nf -profile H1N1 --input_dir /path/to/H1N1
 ```
 
-Run the bundled H5Nx example:
+Run H5Nx with a custom output directory:
 
 ```bash
 nextflow run main.nf -profile H5NX \
-  --input_dir h5_example \
+  --input_dir /path/to/H5NX \
   --outdir results/H5NX
 ```
 
 Run with conda environment creation:
 
 ```bash
-nextflow run main.nf -profile H1N1 -with-conda
+nextflow run main.nf -profile H1N1 -with-conda --input_dir /path/to/H1N1
 ```
 
 Resume a previous run after fixing an error:
 
 ```bash
-nextflow run main.nf -profile H1N1 -resume
+nextflow run main.nf -profile H1N1 -resume --input_dir /path/to/H1N1
 ```
 
 Run a small smoke test:
 
 ```bash
 nextflow run main.nf -profile H1N1 \
-  --max_records_test 100
+  --input_dir /path/to/H1N1 --max_records_test 100
 ```
 
 ## Run Examples
-
-These examples mirror `run.sh`.
 
 Write results inside this repository:
 
@@ -155,7 +127,7 @@ nextflow run main.nf -profile H5NX \
 
 | Parameter | Default | Description |
 |---|---|---|
-| `--input_dir` | Profile-specific subtype folder | Input folder containing FASTA and metadata files |
+| `--input_dir` | Required | Input folder containing FASTA and metadata files |
 | `--outdir` | `results/<subtype>` | Output directory |
 | `--id_column` | `Isolate_Id` | Metadata column used as the unique isolate identifier |
 | `--date_column` | `Collection_Date` | Metadata date column used to derive `Year` and `Month` |
