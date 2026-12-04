@@ -80,16 +80,26 @@ Results are written to `results/<pathogen>/`. Add `--outdir <dir>` to change tha
 (headers `Isolate_Name|Isolate_Id|gene`) and the `.xls`/`.xlsx` metadata. Datasets,
 clade columns and subtype handling are built in — you only supply the folder.
 
-## Running everything at once
+## Running a batch
 
-`run_all.sh` runs every pathogen (or a subset) with your paths in one place:
+`run_all.sh` runs all five influenza subtypes by default. Pass pathogen keys to
+select a different batch.
 
 ```bash
-./run_all.sh                 # everything
-./run_all.sh rsv-a h1n1      # just these
+./run_all.sh                 # H1N1, H3N2, B/Victoria, B/Yamagata, H5Nx
+./run_all.sh rsv-a h1n1       # RSV-A and H1N1
 ```
 
-Edit the paths near the top of the script, or override them per run:
+The script defaults to `raw/` for inputs and `results/` for outputs, relative to
+the repository. Use environment variables to choose other directories.
+
+| Variable | Default |
+|---|---|
+| `FLU_DIR` | `raw/` (one subdirectory per subtype) |
+| `RSV_DIR` | `raw/RSV/` |
+| `CHIKV_DIR` | `raw/CHIKV/` |
+| `SARS_DIR` | `raw/COVID/` |
+| `OUT_ROOT` | `results/` |
 
 ```bash
 RSV_DIR=/data/rsv OUT_ROOT=/data/results ./run_all.sh rsv-a rsv-b
@@ -162,8 +172,8 @@ nextflow run main.nf --pathogen sars-cov-2 \
 ## More detail
 
 - The influenza pipeline lives under `flu/` (merged from FLUAA).
-- `MERGE_PLAN.md` documents how the two pipelines fit together and how each
-  pathogen is kept independent.
+- The [FLUAA merge plan](docs/MERGE_PLAN.md) records how the two pipelines were
+  integrated.
 - A lower-level Python CLI (`prepare-inputs`, `run-nextclade`, `parse-chunk`,
   `aggregate`) exists for running individual steps by hand; the Nextflow entrypoint
   above wraps all of it.

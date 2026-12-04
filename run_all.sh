@@ -1,27 +1,20 @@
 #!/usr/bin/env bash
-# Run every species through the unified NextAA entrypoint.
-#
-#   ./run_all.sh              # run everything
-#   ./run_all.sh rsv-a h1n1   # run just these
-#
-# One entrypoint, one flag: --pathogen selects datasets, subtype, clade columns and
-# any pathogen-specific behaviour from the registry in nextflow.config.
-# Outputs land in results/<pathogen>/ unless you pass --outdir.
+# Batch launcher for NextAA. With no arguments, run all five influenza subtypes.
 
 set -euo pipefail
 
-export NXF_HOME="${NXF_HOME:-.nxf-home}"
+repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export NXF_HOME="${NXF_HOME:-$repo_dir/.nxf-home}"
 
-# --- where your inputs live (override via environment) ----------------------
-RSV_DIR="${RSV_DIR:-/Volumes/Lei_work/TestNextAA/raw/RSV}"
-CHIKV_DIR="${CHIKV_DIR:-/Volumes/Lei_work/TestNextAA/raw/CHIKV}"
-SARS_DIR="${SARS_DIR:-/Volumes/Lei_work/TestNextAA/raw/COVID}"
-FLU_DIR="${FLU_DIR:-/Volumes/Lei_work/TestNextAA/raw}"
-OUT_ROOT="${OUT_ROOT:-/Volumes/Lei_work/TestNextAA/results}"
+RSV_DIR="${RSV_DIR:-$repo_dir/raw/RSV}"
+CHIKV_DIR="${CHIKV_DIR:-$repo_dir/raw/CHIKV}"
+SARS_DIR="${SARS_DIR:-$repo_dir/raw/COVID}"
+FLU_DIR="${FLU_DIR:-$repo_dir/raw}"
+OUT_ROOT="${OUT_ROOT:-$repo_dir/results}"
 
 # --- non-segmented: FASTA + metadata ----------------------------------------
 run_rsv_a() {
-  nextflow run main.nf --pathogen rsv-a \
+  nextflow run "$repo_dir/main.nf" --pathogen rsv-a \
     --fasta    "${RSV_DIR}/RSVA.fasta" \
     --metadata "${RSV_DIR}/RSVA.tsv" \
     --group_by clade \
@@ -30,7 +23,7 @@ run_rsv_a() {
 }
 
 run_rsv_b() {
-  nextflow run main.nf --pathogen rsv-b \
+  nextflow run "$repo_dir/main.nf" --pathogen rsv-b \
     --fasta    "${RSV_DIR}/RSVB.fasta" \
     --metadata "${RSV_DIR}/RSVB.tsv" \
     --group_by clade \
@@ -40,7 +33,7 @@ run_rsv_b() {
 
 run_chikv() {
   # dataset name and pinned version come from the chikv registry entry
-  nextflow run main.nf --pathogen chikv \
+  nextflow run "$repo_dir/main.nf" --pathogen chikv \
     --fasta    "${CHIKV_DIR}/sequences.fasta" \
     --metadata "${CHIKV_DIR}/metadata.tsv" \
     --group_by clade \
@@ -48,7 +41,7 @@ run_chikv() {
 }
 
 run_sars_cov_2() {
-  nextflow run main.nf --pathogen sars-cov-2 \
+  nextflow run "$repo_dir/main.nf" --pathogen sars-cov-2 \
     --fasta    "${SARS_DIR}/sequences.fasta" \
     --metadata "${SARS_DIR}/metadata.tsv" \
     --outdir "${OUT_ROOT}/COVID"
@@ -57,16 +50,16 @@ run_sars_cov_2() {
 # --- segmented influenza: one GISAID-format input directory per subtype ------
 # (<subtype>/*-NT.fasta plus the .xls/.xlsx metadata)
 run_flu() {                       # $1 = pathogen key, $2 = input subdirectory
-  nextflow run main.nf --pathogen "$1" \
+  nextflow run "$repo_dir/main.nf" --pathogen "$1" \
     --input_dir "${FLU_DIR}/$2" \
     --outdir "${OUT_ROOT}/$2"
 }
 
-ALL=(rsv-a rsv-b chikv h1n1 h3n2 b-vic b-yam h5nx)
+DEFAULT_TARGETS=(h1n1 h3n2 b-vic b-yam h5nx)
 
 main() {
   local targets=("$@")
-  if [ ${#targets[@]} -eq 0 ]; then targets=("${ALL[@]}"); fi
+  if [ ${#targets[@]} -eq 0 ]; then targets=("${DEFAULT_TARGETS[@]}"); fi
   for pathogen in "${targets[@]}"; do
     echo "=== ${pathogen} ==="
     case "${pathogen}" in

@@ -9,9 +9,6 @@ __pycache__/
 .nextflow.log*
 /work
 
-# Local run wrappers
-run.sh
-
 # OS junk
 .DS_Store
 
@@ -29,6 +26,7 @@ run.sh
 /results
 
 # Input data (not committed; small tracked fixtures live in tests/fixtures)
+/raw/
 /test_data
 /RSV_data
 /Chikv_data
@@ -37,4 +35,4 @@ run.sh
 # Plots / notebooks historically kept under tests/
 tests/*.png
 tests/*.Rmd
-tests/.Rhistory
+.Rhistory
