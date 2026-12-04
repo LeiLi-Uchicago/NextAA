@@ -73,6 +73,11 @@ process PREPARE_INPUTS {
       --nextclade-version '${params.nextclade_version}' \
       --chunk-size ${params.chunk_size} \\
       --on-duplicate '${params.on_duplicate}'
+
+    if ! compgen -G 'chunks/*.fasta' > /dev/null; then
+        echo 'Input preparation produced zero chunks. See prepare_inputs_summary.json and excluded_metadata.tsv in the task work directory.' >&2
+        exit 1
+    fi
     """
 }
 
